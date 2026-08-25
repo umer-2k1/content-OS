@@ -36,7 +36,7 @@ Store content channels, Telegram integrations, Reels, source URLs, media IDs, pr
 
 ## Current State
 
-The repository contains the approved product and build plans plus a Python scraper reference under `insta-reel/`; no Next.js application has been scaffolded yet. The next build-plan item is private owner access and the application shell.
+The repository contains the approved product and build plans, a Python scraper reference under `insta-reel/`, and a verified Next.js application scaffold under `web/`. The first product feature, private owner access and the application shell, has not started.
 
 ## Planned Work
 
