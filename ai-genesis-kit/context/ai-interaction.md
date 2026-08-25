@@ -1,8 +1,8 @@
 # AI Interaction Guidelines
 
-> **This ai-genesis-kit is an overlay layer**, added on top of an already-scaffolded
-> app. Never run a framework scaffolder (create-next-app, etc.) inside this
-> directory. For a new project, scaffold the app first, then overlay these files.
+> **This repository keeps the ai-genesis-kit workflow at the root and the
+> Next.js app in `web/`.** Run application commands in `web/` or use
+> `npm --prefix web` from the root.
 
 ## Communication
 

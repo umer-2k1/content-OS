@@ -1,8 +1,7 @@
 # Coding Standards
 
-> Your conventions. Edit these once to match your stack. The defaults below
-> assume Next.js + TypeScript + Tailwind + Prisma; change or trim anything that
-> doesn't fit your project.
+> Umer Content OS conventions. The application is a Next.js + TypeScript +
+> Tailwind project in `web/` that uses Supabase for data and authentication.
 >
 > Run `/onboard` after installing the AI Genesis Kit. It tunes this file to the real
 > project stack, along with `AGENTS.md`, `CLAUDE.md` when present,
@@ -29,7 +28,7 @@
 - Only use `'use client'` when needed (interactivity, hooks, browser APIs)
 - Use Server Actions for form submissions and simple mutations
 - Use API routes when you need:
-  - Webhooks (Clerk, GitHub, etc.)
+  - Webhooks (Telegram and future external integrations)
   - File uploads with progress tracking
   - Long-running operations
   - Specific HTTP status codes or headers
@@ -64,17 +63,17 @@
 
 ## Database
 
-- Use Prisma ORM for all database operations
-- Always use `prisma migrate dev` for schema changes (not `db push`)
-- Run `prisma migrate status` before committing to verify migrations are in sync
-- Production deployments must run `prisma migrate deploy` before the app starts
+- Use Supabase PostgreSQL and the Supabase TypeScript clients for database operations
+- Store schema changes as versioned Supabase migrations and apply them through the Supabase CLI
+- Use the browser-safe Supabase client only with the anonymous key; keep the service role key in server-only code
+- Enforce private-owner access with Supabase Auth and row-level security policies
 
 ## Data Fetching
 
-- Server components fetch directly with Prisma
-- Client components use Server Actions
-- Validate all inputs with Zod
-- Scope every user-owned query by the authenticated Clerk user id (`clerkUserId`); never trust a client-supplied user id
+- Server components use the server Supabase client for authenticated reads
+- Client components use Server Actions or Route Handlers for mutations and third-party integrations
+- Validate all external input with Zod
+- Scope every user-owned query by the authenticated Supabase user id; never trust a client-supplied user id
 
 ## Error Handling
 
@@ -126,7 +125,7 @@ of the switch; the skills and `ai-interaction.md` only point back here.
   hardcoded tool name.
 
 Stack binding (swap for yours): a TypeScript app uses Vitest, `vi.mock()` for
-external dependencies (Prisma, Clerk, etc.), and `vi.useFakeTimers()` for
+external dependencies (Supabase, Telegram, OpenRouter, etc.), and `vi.useFakeTimers()` for
 time-dependent logic; a Python app would use pytest; a Go app `go test`.
 
 ## Browser Verification

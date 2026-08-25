@@ -9,12 +9,9 @@ there is a single source of truth.
 
 A description of your project and the problem it solves.
 
-This project is built with the **AI Genesis Kit**, a workflow layer, not an
-app skeleton. To start a new project, scaffold the app first in an empty folder
-(create-next-app, Vite, etc.), then overlay these files on top. Never run a
-framework scaffolder inside a directory that already holds the ai-genesis-kit files
-(`AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `ai-genesis-kit/`); it fails
-because the directory isn't empty.
+This repository uses the **AI Genesis Kit** as a workflow layer and contains the
+Next.js application in `web/`. Run application commands from that directory or
+with `npm --prefix web` from the repository root.
 
 New here? `README.md` explains the whole workflow.
 
@@ -103,12 +100,13 @@ checks do not make the AI Genesis Kit unusable.
 
 ## Commands
 
-For a standard Next.js project. Change or remove if you're using something else.
+For the Next.js application in `web/`.
 
-- Dev server: `npm run dev` (http://localhost:3000)
-- Build: `npm run build`
-- Production server: `npm run start`
-- Lint: `npm run lint`
+- Dev server: `npm --prefix web run dev` (http://localhost:3000)
+- Build: `npm --prefix web run build`
+- Sandbox build fallback: `npm --prefix web run build -- --webpack`
+- Production server: `npm --prefix web run start`
+- Lint: `npm --prefix web run lint`
 
 Testing is opt-in. If this project does not already have a unit test runner, run
 `/tests` or `$tests` to add one and update this section with the real test
