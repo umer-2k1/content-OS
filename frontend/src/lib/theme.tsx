@@ -15,6 +15,9 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 function readStoredTheme(): Theme {
   try {
+    // ?theme= wins so a shared link or a screenshot renders the intended theme
+    const fromUrl = new URLSearchParams(window.location.search).get('theme')
+    if (fromUrl === 'light' || fromUrl === 'dark') return fromUrl
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === 'light' || stored === 'dark') return stored
   } catch {
