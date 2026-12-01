@@ -108,6 +108,22 @@
       color 150ms ease;
   }
 
+  /* Tailwind v4 leaves buttons with the default cursor; every interactive
+     element gets a pointer, and disabled controls say so. */
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  [role='tab']:not(:disabled),
+  a[href],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
   /* focus visibility is a hard requirement in this project */
   :focus-visible {
     outline: 2px solid var(--accent);
