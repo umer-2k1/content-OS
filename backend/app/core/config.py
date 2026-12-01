@@ -71,6 +71,7 @@ class Settings(BaseSettings):
 
     # Scraping
     instagram_scraper_mode: Literal["oembed", "graphql", "cookie"] = "oembed"
+    instagram_cookie_file: str = ""
     instagram_cookie: str = ""
     youtube_api_key: str = ""
     scraper_timeout_seconds: int = 30
