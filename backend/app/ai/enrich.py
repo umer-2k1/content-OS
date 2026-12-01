@@ -116,6 +116,7 @@ async def enrich(
     creator: str | None,
     title: str | None,
     caption: str | None,
+    model: str | None = None,
 ) -> Enrichment | None:
     """Returns None when AI is unavailable — the card is still saved, just unenriched."""
     if not caption and not title:
@@ -133,7 +134,7 @@ async def enrich(
         result = await complete(
             prompt=prompt,
             system=SYSTEM,
-            model=settings.default_capture_model,
+            model=model or settings.default_capture_model,
             json_mode=True,
             temperature=0.2,
         )

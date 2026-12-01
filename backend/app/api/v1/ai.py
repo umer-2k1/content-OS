@@ -5,14 +5,14 @@ from __future__ import annotations
 import time
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.core.db import get_session
 from app.core.deps import AuthContext, get_auth_context
-from app.models.user import User
+from app.models.ai_settings import get_effective_models, save_models
 
 router = APIRouter(prefix="/ai")
 
@@ -23,6 +23,7 @@ _cache: dict[str, tuple[float, list[dict]]] = {}
 class AiSettingsIn(BaseModel):
     default_chat_model: str | None = None
     default_capture_model: str | None = None
+    temperature: float | None = None
 
 
 class AiStatus(BaseModel):
@@ -81,16 +82,20 @@ async def _fetch_models(provider: str) -> list[dict]:
 
 
 @router.get("/status", response_model=AiStatus)
-async def status_endpoint(context: AuthContext = Depends(get_auth_context)) -> AiStatus:
+async def status_endpoint(
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> AiStatus:
     providers = [
         {"name": "openrouter", "configured": bool(settings.openrouter_api_key)},
         {"name": "deepseek", "configured": bool(settings.deepseek_api_key)},
         {"name": "custom", "configured": bool(settings.custom_ai_base_url and settings.custom_ai_api_key)},
     ]
+    effective = await get_effective_models(db, context.user.id)
     return AiStatus(
         providers=providers,
-        default_chat_model=settings.default_chat_model,
-        default_capture_model=settings.default_capture_model,
+        default_chat_model=effective.chat,
+        default_capture_model=effective.capture,
         catalogue_cached="openrouter" in _cache,
     )
 
@@ -125,16 +130,18 @@ async def update_settings(
     context: AuthContext = Depends(get_auth_context),
     db: AsyncSession = Depends(get_session),
 ) -> dict:
-    """Stored on the owner row: one user, one set of model choices."""
-    user = await db.get(User, context.user.id)
-    if user is None:
-        raise HTTPException(status_code=404, detail={"error": {"code": "not_found", "message": "User not found"}})
-
-    # Model choice is process configuration in this single-owner build; it is kept in
-    # the row so the API can report it back, while the actual routing reads settings.
-    settings_value = {
-        "default_chat_model": payload.default_chat_model or settings.default_chat_model,
-        "default_capture_model": payload.default_capture_model or settings.default_capture_model,
+    """Persists the choice; capture and chat read it on the next call."""
+    row = await save_models(
+        db,
+        context.user.id,
+        chat_model=payload.default_chat_model,
+        capture_model=payload.default_capture_model,
+        temperature=payload.temperature,
+    )
+    effective = await get_effective_models(db, context.user.id)
+    return {
+        "saved": True,
+        "default_chat_model": effective.chat,
+        "default_capture_model": effective.capture,
+        "temperature": float(row.temperature),
     }
-    await db.commit()
-    return {"saved": True, **settings_value}

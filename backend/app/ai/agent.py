@@ -266,12 +266,12 @@ def _parse_dt(value: str) -> datetime:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
-async def _chat(messages: list[dict], tools: list[dict]) -> dict:
+async def _chat(messages: list[dict], tools: list[dict], model: str) -> dict:
     """One completion with tools. Uses the same provider chain as enrichment."""
     from app.ai.client import _providers, model_for  # local import keeps cycles out
 
     last_error = ""
-    attempted: list[str] = [settings.default_chat_model]
+    attempted: list[str] = [model]
     for candidate in (m.strip() for m in settings.ai_model_fallbacks.split(",")):
         if candidate and candidate not in attempted:
             attempted.append(candidate)
@@ -312,6 +312,7 @@ async def handle_message(
     user: User,
     text: str,
     history: list[dict[str, Any]] | None = None,
+    chat_model: str | None = None,
 ) -> str:
     """Runs the loop and returns the reply text. Raises on total provider failure."""
     messages: list[dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]
@@ -320,10 +321,11 @@ async def handle_message(
             messages.append({"role": turn["role"], "content": turn["content"][:1500]})
     messages.append({"role": "user", "content": text[:2000]})
 
+    resolved_model = chat_model or settings.default_chat_model
     ctx = ToolContext(db=db, user=user)
 
     for _ in range(MAX_STEPS):
-        message = await _chat(messages, TOOLS)
+        message = await _chat(messages, TOOLS, resolved_model)
         tool_calls = message.get("tool_calls") or []
 
         if not tool_calls:

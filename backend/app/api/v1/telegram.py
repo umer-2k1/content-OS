@@ -37,6 +37,7 @@ from app.models.telegram import TelegramUpdate
 from app.models.user import User
 from app.services import content as content_service
 from app.services import jobs as job_service
+from app.services.ai_models import chat_model_for
 from app.services.urls import extract_urls, parse_url
 
 router = APIRouter(prefix="/telegram")
@@ -308,7 +309,9 @@ async def _converse(chat_id: int, text: str, message_id: int | None) -> None:
 
         db.add(AIMessage(chat_id=chat_id, role="user", content=text[:2000]))
         try:
-            reply = await handle_message(db, user, text, history)
+            reply = await handle_message(
+                db, user, text, history, chat_model=await chat_model_for(db, user.id)
+            )
         except Exception as exc:
             log.warning("agent.failed", error=str(exc)[:300])
             reply = "The AI is unavailable right now. Send a link and I will still save it."

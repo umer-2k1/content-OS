@@ -16,6 +16,7 @@ from app.integrations.scrapers import ScrapeError, fetch
 from app.integrations.storage import cloudinary
 from app.models.content import ContentItem, ProcessingState
 from app.models.job import ProcessingJob
+from app.services.ai_models import capture_model_for
 
 log = get_logger(__name__)
 
@@ -76,11 +77,13 @@ async def run_capture(db: AsyncSession, job: ProcessingJob) -> None:
     await db.commit()
 
     # 3. AI enrichment.
+    model = await capture_model_for(db, item.user_id)
     enrichment = await enrich(
         platform=item.source_platform.value,
         creator=item.creator_name,
         title=item.title,
         caption=item.caption,
+        model=model,
     )
 
     if enrichment is None:
