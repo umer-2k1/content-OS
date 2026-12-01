@@ -24,6 +24,10 @@ phase after it. Estimated effort assumes focus, not calendar time.
 **Total ≈ 30–40 focused days.** Every phase is independently useful — stopping after phase 4
 already solves capture.
 
+> **Locked order (D-001):** phases 0 → 7 run first as the core loop. Music, Creators, Notes and
+> AI settings (8–11) follow only after the core loop is used daily. Phase 4 is a full
+> LangGraph agent with all 13 tools (D-002), so budget ~10 days there.
+
 ## Dependency graph
 
 ```
