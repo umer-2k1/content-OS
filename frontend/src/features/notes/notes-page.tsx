@@ -1,131 +1,140 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pin, Plus } from 'lucide-react'
+import DOMPurify from 'dompurify'
+import { Loader2, Pin, Plus, Save, Trash2 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
-import { formatDate } from '@/lib/utils'
+import { Tabs } from '@/components/ui/tabs'
+import { RichTextEditor, type RichTextValue } from '@/components/ui/rich-text-editor'
+import { cn, formatDate } from '@/lib/utils'
 
 interface Note {
   id: string
   title: string
   body_md: string
+  body_html: string | null
   category: string | null
   is_pinned: boolean
   updated_at: string
 }
 
+const CATEGORIES = [
+  { value: 'all', label: 'All' },
+  { value: 'technique', label: 'Techniques' },
+  { value: 'hook', label: 'Hooks' },
+  { value: 'learning', label: 'Learnings' },
+  { value: 'idea', label: 'Ideas' },
+  { value: 'process', label: 'Process' },
+]
+
 export function NotesPage() {
   const queryClient = useQueryClient()
+  const [category, setCategory] = useState('all')
   const [selected, setSelected] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [category, setCategory] = useState('technique')
+  const [draft, setDraft] = useState<RichTextValue>({ html: '', text: '' })
+  const [dirty, setDirty] = useState(false)
 
   const notes = useQuery({
-    queryKey: ['notes'],
-    queryFn: () => apiFetch<Note[]>('/notes'),
+    queryKey: ['notes', category],
+    queryFn: () => apiFetch<Note[]>(`/notes${category === 'all' ? '' : `?category=${category}`}`),
   })
 
   const create = useMutation({
     mutationFn: () =>
       apiFetch<Note>('/notes', {
         method: 'POST',
-        body: { title, body_md: body, category: category || undefined },
+        body: { title: 'Untitled note', body_md: '', body_html: '', category: category === 'all' ? 'technique' : category },
       }),
     onSuccess: (note) => {
-      setTitle('')
-      setBody('')
-      setCreating(false)
+      queryClient.invalidateQueries({ queryKey: ['notes'] })
       setSelected(note.id)
+      setDraft({ html: '', text: '' })
+      setDirty(false)
+    },
+  })
+
+  const save = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: Record<string, unknown> }) =>
+      apiFetch<Note>(`/notes/${id}`, { method: 'PATCH', body: patch }),
+    onSuccess: () => {
+      setDirty(false)
       queryClient.invalidateQueries({ queryKey: ['notes'] })
     },
   })
 
-  const update = useMutation({
-    mutationFn: ({ id, patch }: { id: string; patch: Record<string, unknown> }) =>
-      apiFetch<Note>(`/notes/${id}`, { method: 'PATCH', body: patch }),
+  const pin = useMutation({
+    mutationFn: ({ id, value }: { id: string; value: boolean }) =>
+      apiFetch<Note>(`/notes/${id}`, { method: 'PATCH', body: { is_pinned: value } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notes'] }),
   })
 
+  const remove = useMutation({
+    mutationFn: (id: string) => apiFetch<void>(`/notes/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      setSelected(null)
+      queryClient.invalidateQueries({ queryKey: ['notes'] })
+    },
+  })
+
   const items = notes.data ?? []
-  const active = items.find((note) => note.id === selected) ?? items[0] ?? null
+  const active = useMemo(
+    () => items.find((note) => note.id === selected) ?? null,
+    [items, selected],
+  )
+
+  const open = (note: Note) => {
+    setSelected(note.id)
+    setDraft({ html: note.body_html ?? '', text: note.body_md })
+    setDirty(false)
+  }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-      <div className="rounded-[var(--radius-card)] border border-line bg-panel">
-        <header className="flex items-center border-b border-line px-3 py-2.5">
+    <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+      <div className="flex flex-col rounded-[var(--radius-card)] border border-line bg-panel">
+        <header className="flex items-center gap-2 border-b border-line px-3 py-2.5">
           <span className="t-card">Notes</span>
-          <Button size="icon" className="ml-auto h-7 w-7" onClick={() => setCreating((v) => !v)} aria-label="New note">
-            <Plus className="h-3.5 w-3.5" aria-hidden />
+          <span className="t-meta">{items.length}</span>
+          <Button
+            size="icon"
+            className="ml-auto h-7 w-7"
+            onClick={() => create.mutate()}
+            disabled={create.isPending}
+            aria-label="New note"
+          >
+            {create.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
           </Button>
         </header>
 
-        {creating ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (title.trim()) create.mutate()
-            }}
-            className="space-y-2 border-b border-line p-2.5"
-          >
-            <input
-              autoFocus
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder="Note title"
-              aria-label="Note title"
-              className="h-8 w-full rounded-md border border-line bg-panel-2 px-2 text-[12px] outline-none"
-            />
-            <textarea
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              placeholder="What did you learn?"
-              aria-label="Note body"
-              rows={3}
-              className="w-full rounded-md border border-line bg-panel-2 px-2 py-1 text-[11.5px] outline-none"
-            />
-            <div className="flex gap-2">
-              <select
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                aria-label="Category"
-                className="h-7 flex-1 rounded-md border border-line bg-panel-2 px-1.5 text-[11px]"
-              >
-                <option value="technique">Technique</option>
-                <option value="hook">Hook</option>
-                <option value="learning">Learning</option>
-                <option value="idea">Idea</option>
-                <option value="process">Process</option>
-              </select>
-              <Button size="sm" type="submit" variant="subtle">
-                Save
-              </Button>
-            </div>
-          </form>
-        ) : null}
+        <Tabs
+          items={CATEGORIES}
+          value={category}
+          onChange={(value) => {
+            setCategory(value)
+            setSelected(null)
+          }}
+          className="px-1"
+        />
 
-        <div className="max-h-[60vh] overflow-y-auto">
+        <div className="max-h-[62vh] flex-1 overflow-y-auto">
           {items.length === 0 ? (
-            <p className="p-4 text-[12px] text-muted">No notes yet.</p>
+            <p className="p-4 t-meta">No notes yet. Add the first technique you want to remember.</p>
           ) : (
             items.map((note) => (
               <button
                 key={note.id}
                 type="button"
-                onClick={() => setSelected(note.id)}
+                onClick={() => open(note)}
                 className={cn(
-                  'block w-full border-b border-line px-3 py-2.5 text-left last:border-b-0 hover:bg-foreground/5',
+                  'block w-full border-b border-line px-3 py-2.5 text-left last:border-b-0 transition-colors hover:bg-foreground/5',
                   active?.id === note.id && 'bg-foreground/5',
                 )}
               >
                 <div className="flex items-center gap-1.5">
                   {note.is_pinned ? <Pin className="h-3 w-3 shrink-0 text-accent-soft" aria-hidden /> : null}
-                  <span className="truncate text-[12px] font-medium">{note.title}</span>
+                  <span className="truncate text-[12.5px] font-medium">{note.title}</span>
                 </div>
-                <p className="mt-0.5 line-clamp-2 text-[10.5px] text-muted">{note.body_md}</p>
-                <p className="mt-1 text-[9.5px] text-muted/80">
+                <p className="mt-0.5 line-clamp-2 text-[11px] text-muted">{note.body_md}</p>
+                <p className="mt-1 text-[10px] text-muted/80">
                   {note.category ?? 'uncategorised'} · {formatDate(note.updated_at)}
                 </p>
               </button>
@@ -138,20 +147,74 @@ export function NotesPage() {
         {active ? (
           <div className="space-y-3 p-4">
             <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-semibold">{active.title}</h2>
+              <input
+                value={active.title}
+                onChange={(event) =>
+                  save.mutate({ id: active.id, patch: { title: event.target.value } })
+                }
+                aria-label="Note title"
+                className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold tracking-tight outline-none"
+              />
               <button
                 type="button"
-                onClick={() => update.mutate({ id: active.id, patch: { is_pinned: !active.is_pinned } })}
-                className="ml-auto text-[11px] text-muted hover:text-foreground"
+                onClick={() => pin.mutate({ id: active.id, value: !active.is_pinned })}
+                className="flex items-center gap-1 rounded-md border border-line px-2 py-1 text-[11px] text-muted hover:text-foreground"
               >
+                <Pin className="h-3 w-3" aria-hidden />
                 {active.is_pinned ? 'Unpin' : 'Pin'}
               </button>
+              <button
+                type="button"
+                onClick={() => remove.mutate(active.id)}
+                aria-label="Delete note"
+                className="grid h-7 w-7 place-items-center rounded-md border border-line text-muted hover:text-red-400"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              </button>
             </div>
-            <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed">{active.body_md}</p>
+
+            <RichTextEditor
+              key={active.id}
+              initialHtml={draft.html}
+              onChange={(value) => {
+                setDraft(value)
+                setDirty(true)
+              }}
+            />
+
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                onClick={() =>
+                  save.mutate({
+                    id: active.id,
+                    patch: { body_html: draft.html, body_md: draft.text.slice(0, 500) },
+                  })
+                }
+                disabled={!dirty || save.isPending}
+              >
+                <Save className="h-3 w-3" aria-hidden />
+                {save.isPending ? 'Saving…' : dirty ? 'Save note' : 'Saved'}
+              </Button>
+              <span className="t-meta">
+                {dirty ? 'Unsaved changes' : `Updated ${formatDate(active.updated_at)}`}
+              </span>
+            </div>
+
+            {active.body_html && !dirty ? (
+              <div className="rounded-lg border border-line bg-panel-2/40 p-3">
+                <p className="t-label mb-1.5">Preview</p>
+                <div
+                  className="note-preview text-[13px] leading-relaxed"
+                  // content comes from the owner's own editor and is sanitised above
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(active.body_html) }}
+                />
+              </div>
+            ) : null}
           </div>
         ) : (
-          <div className="grid min-h-48 place-items-center p-6 text-[13px] text-muted">
-            Select a note, or write a new one.
+          <div className="grid min-h-64 place-items-center p-6 t-meta">
+            Select a note, or create one.
           </div>
         )}
       </div>

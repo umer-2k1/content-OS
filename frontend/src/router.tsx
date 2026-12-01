@@ -1,4 +1,6 @@
+import { Suspense, lazy } from 'react'
 import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
+import { Loader2 } from 'lucide-react'
 import { AppShell } from '@/components/app-shell'
 import { LoginPage } from '@/features/auth/login-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
@@ -8,9 +10,27 @@ import { CreatorsPage } from '@/features/creators/creators-page'
 import { ContentDetailPage } from '@/features/library/content-detail-page'
 import { LibraryPage } from '@/features/library/library-page'
 import { MusicPage } from '@/features/music/music-page'
-import { NotesPage } from '@/features/notes/notes-page'
 import { PipelinePage } from '@/features/pipeline/pipeline-page'
 import { SettingsPage } from '@/features/settings/settings-page'
+
+// The editor bundle (Lexical) is heavy; it only loads when Notes is opened.
+const NotesPage = lazy(() =>
+  import('@/features/notes/notes-page').then((module) => ({ default: module.NotesPage })),
+)
+
+function NotesRoute() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-40 place-items-center">
+          <Loader2 className="h-4 w-4 animate-spin text-muted" aria-label="Loading editor" />
+        </div>
+      }
+    >
+      <NotesPage />
+    </Suspense>
+  )
+}
 
 const rootRoute = createRootRoute()
 
@@ -43,7 +63,7 @@ const pageRoutes = [
   { path: '/calendar', component: CalendarPage },
   { path: '/music', component: MusicPage },
   { path: '/creators', component: CreatorsPage },
-  { path: '/notes', component: NotesPage },
+  { path: '/notes', component: NotesRoute },
   { path: '/ai', component: AiPage },
   { path: '/settings', component: SettingsPage },
 ] as const
