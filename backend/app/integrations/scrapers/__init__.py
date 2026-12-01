@@ -27,14 +27,26 @@ _LOGIN_MARKERS = (
 
 
 def _cookie_path() -> Path | None:
-    """Returns the cookies file only when it actually exists."""
+    """Returns the cookies file only when it actually exists.
+
+    The value in .env is written relative to the repository root, but the app may be
+    started from `backend/`, so both anchors are tried before giving up.
+    """
     raw = getattr(settings, "instagram_cookie_file", "") or ""
     if not raw:
         return None
-    path = Path(raw)
-    if not path.is_absolute():
-        path = Path(__file__).resolve().parents[3] / raw
-    return path if path.exists() else None
+
+    candidate = Path(raw)
+    if candidate.is_absolute():
+        return candidate if candidate.exists() else None
+
+    backend_dir = Path(__file__).resolve().parents[3]  # .../backend
+    repo_root = backend_dir.parent
+    for anchor in (Path.cwd(), backend_dir, repo_root):
+        path = anchor / raw
+        if path.exists():
+            return path
+    return None
 
 
 def _ydl_options() -> dict[str, Any]:
@@ -46,6 +58,8 @@ def _ydl_options() -> dict[str, Any]:
         "noplaylist": True,
         "extract_flat": False,
         "retries": 1,
+        # metadata only: a missing downloadable format is not a failure
+        "ignore_no_formats_error": True,
     }
     cookies = _cookie_path()
     if cookies is not None:
