@@ -44,3 +44,6 @@ scratch/
 
 # scraper session cookies — never commit
 backend/secrets/
+
+# vite cache
+frontend/.vite/
