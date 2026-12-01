@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, Search, Sparkles } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { Badge } from '@/components/ui/badge'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 
 interface Model {
@@ -28,6 +29,14 @@ export function AiPage() {
   const [freeOnly, setFreeOnly] = useState(true)
   const [toolsOnly, setToolsOnly] = useState(true)
   const [query, setQuery] = useState('')
+
+  const queryClient = useQueryClient()
+
+  const saveModel = useMutation({
+    mutationFn: ({ field, model }: { field: 'default_chat_model' | 'default_capture_model'; model: string }) =>
+      apiFetch<unknown>('/ai/settings', { method: 'POST', body: { [field]: model } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ai', 'status'] }),
+  })
 
   const status = useQuery({
     queryKey: ['ai', 'status'],
@@ -134,6 +143,7 @@ export function AiPage() {
                   <th className="hidden px-3 py-2 text-left sm:table-cell">Context</th>
                   <th className="px-3 py-2 text-left">Price</th>
                   <th className="hidden px-3 py-2 text-left md:table-cell">Capabilities</th>
+                  <th className="px-3 py-2 text-right">Use for</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -156,6 +166,32 @@ export function AiPage() {
                       {[model.supports_tools ? 'tools' : null, model.supports_vision ? 'vision' : null]
                         .filter(Boolean)
                         .join(' · ') || '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right">
+                      <button
+                        type="button"
+                        disabled={saveModel.isPending}
+                        onClick={() => saveModel.mutate({ field: 'default_chat_model', model: `openrouter/${model.id}` })}
+                        className={cn(
+                          'rounded border border-line px-1.5 py-0.5 text-[10px] text-muted hover:text-foreground',
+                          status.data?.default_chat_model?.endsWith(model.id) && 'border-accent/40 text-accent-soft',
+                        )}
+                      >
+                        chat
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saveModel.isPending}
+                        onClick={() =>
+                          saveModel.mutate({ field: 'default_capture_model', model: `openrouter/${model.id}` })
+                        }
+                        className={cn(
+                          'ml-1 rounded border border-line px-1.5 py-0.5 text-[10px] text-muted hover:text-foreground',
+                          status.data?.default_capture_model?.endsWith(model.id) && 'border-accent/40 text-accent-soft',
+                        )}
+                      >
+                        capture
+                      </button>
                     </td>
                   </tr>
                 ))}
