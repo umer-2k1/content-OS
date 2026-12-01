@@ -14,6 +14,7 @@ import {
   Youtube,
 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
+import { useBreadcrumbLabel } from '@/components/app-shell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { ContentItem, Stage } from '@/features/library/library-api'
@@ -100,6 +101,7 @@ export function ContentDetailPage() {
   })
 
   const item = detail.data
+  useBreadcrumbLabel(item?.slug ?? item?.title ?? null)
   const tags = useMemo(() => item?.ai_meta?.tags ?? [], [item])
   const missingAccount = accounts.data?.find(
     (account) => !targets.data?.some((target) => target.account_handle === account.handle),
