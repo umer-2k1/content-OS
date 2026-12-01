@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Telegram card previews</title>
+<style>
+  :root {
+    --bg:#0e1621; --bubble:#182533; --bubble-2:#212d3b; --text:#e9eef3;
+    --muted:#7d8b99; --link:#64b5f6; --btn:#1f2f3f; --line:#22303f; --accent:#7c5cff;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#07090c; color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+  header { padding:18px 20px 12px; border-bottom:1px solid var(--line); }
+  h1 { margin:0 0 4px; font-size:15px; font-weight:600; }
+  header p { margin:0; font-size:12px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
+           gap:18px; padding:18px 20px 60px; align-items:start; }
+  .sample { display:flex; flex-direction:column; gap:8px; }
+  .label { font-size:11px; color:var(--muted); text-transform:uppercase;
+            letter-spacing:.04em; display:flex; align-items:center; gap:6px; }
+  .num { display:inline-grid; place-items:center; width:16px; height:16px;
+          border-radius:4px; background:#1b2530; color:#9fb0c0; font-size:10px; }
+  .bubble { background:var(--bubble); border-radius:12px 12px 12px 4px; padding:8px 10px 6px;
+             max-width:340px; position:relative; box-shadow:0 1px 2px #0006; }
+  .msg { font-size:13px; line-height:1.45; white-space:pre-wrap; word-wrap:break-word; }
+  .msg b { font-weight:600; }
+  .msg i { color:#c8d4e0; }
+  .time { text-align:right; font-size:10px; color:var(--muted); margin-top:2px; }
+  .kb { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;
+         border-top:1px solid var(--line); padding-top:6px; }
+  .btn { flex:1 1 auto; min-width:84px; text-align:center; font-size:11.5px; padding:5px 8px;
+          border-radius:7px; background:var(--btn); color:var(--link); }
+  .btn.url { color:#8ab4f8; }
+  .note { padding:0 20px 24px; font-size:11.5px; color:var(--muted); max-width:760px; }
+  code { background:#141c25; padding:1px 4px; border-radius:4px; font-size:11px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Telegram card template · live output</h1>
+  <p>Generated from the real backend template (<code>app/integrations/telegram/card.py</code>), not hand-written.</p>
+</header>
+<div class="grid">
+    <div class="sample">
+      <div class="label"><span class="num">1</span>Fresh capture · idea · medium</div>
+      <div class="bubble bot">
+        <div class="msg">🎬 <b>Snowflake Cortex: AI SQL that just works</b>
+📸 IG · @datawithbaraa · 0:42
+🏷 #ai #sql #demo
+
+Screen demo of natural language to SQL. Payoff lands at second 8, not before.
+
+📌 Idea · ● Medium · 📅 —</div>
+        <div class="time">16:23</div>
+        <div class="kb"><span class="btn url" title="https://www.instagram.com/reel/DgZt5KqJM1T/">▶ Open original</span><span class="btn cb" title="arec:a1b2c3d4-0001-4111-8111-111111111111">🚀 Shot</span><span class="btn cb" title="aedi:a1b2c3d4-0001-4111-8111-111111111111">✏️ Edit</span><span class="btn cb" title="asch:a1b2c3d4-0001-4111-8111-111111111111">📅 Schedule</span><span class="btn cb" title="aurg:a1b2c3d4-0001-4111-8111-111111111111">⚡ Urgent</span><span class="btn cb" title="aarc:a1b2c3d4-0001-4111-8111-111111111111">🗑 Archive</span></div>
+      </div>
+    </div>
+    <div class="sample">
+      <div class="label"><span class="num">2</span>Urgent · due today</div>
+      <div class="bubble bot">
+        <div class="msg">🎬 <b>DeepSeek made an agent where everything is a plugin</b>
+📸 IG · @buildarc.ai · 1:00
+🏷 #ai #agents #deepseek
+
+Model writes the plan, harness gives it tools. Strong 60s explainer structure.
+
+📌 Idea · 🔥 Urgent · 📅 Wed 2 Dec, 9:23 PM</div>
+        <div class="time">16:23</div>
+        <div class="kb"><span class="btn url" title="https://www.instagram.com/reel/DgZt5KqJM1T/">▶ Open original</span><span class="btn cb" title="arec:a1b2c3d4-0002-4111-8111-222222222222">🚀 Shot</span><span class="btn cb" title="aedi:a1b2c3d4-0002-4111-8111-222222222222">✏️ Edit</span><span class="btn cb" title="asch:a1b2c3d4-0002-4111-8111-222222222222">📅 Schedule</span><span class="btn cb" title="aurg:a1b2c3d4-0002-4111-8111-222222222222">⚡ Urgent</span><span class="btn cb" title="aarc:a1b2c3d4-0002-4111-8111-222222222222">🗑 Archive</span></div>
+      </div>
+    </div>
+    <div class="sample">
+      <div class="label"><span class="num">3</span>Editing · high · scheduled</div>
+      <div class="bubble bot">
+        <div class="msg">🎬 <b>3 hooks that doubled my retention</b>
+▶️ YT · @hooklab · 12:05
+🏷 #hooks #retention
+
+Every reel is a hook teardown. Best one to study before a shoot.
+
+📌 Editing · ▲ High · 📅 Fri 4 Dec, 9:23 PM</div>
+        <div class="time">16:23</div>
+        <div class="kb"><span class="btn url" title="https://www.youtube.com/watch?v=dQw4w9WgXcQ">▶ Open original</span><span class="btn cb" title="arec:a1b2c3d4-0003-4111-8111-333333333333">🚀 Shot</span><span class="btn cb" title="aedi:a1b2c3d4-0003-4111-8111-333333333333">✏️ Edit</span><span class="btn cb" title="asch:a1b2c3d4-0003-4111-8111-333333333333">📅 Schedule</span><span class="btn cb" title="aurg:a1b2c3d4-0003-4111-8111-333333333333">⚡ Urgent</span><span class="btn cb" title="aarc:a1b2c3d4-0003-4111-8111-333333333333">🗑 Archive</span></div>
+      </div>
+    </div>
+    <div class="sample">
+      <div class="label"><span class="num">4</span>Scrape failed · link kept · retry offered</div>
+      <div class="bubble bot">
+        <div class="msg">🎬 <b>Untitled Instagram reel</b>
+📸 IG
+⚠️ <i>Metadata unavailable — link saved, tap Retry.</i>
+
+📌 Idea · ● Medium · 📅 —</div>
+        <div class="time">16:23</div>
+        <div class="kb"><span class="btn url" title="https://www.instagram.com/reel/DgZt5KqJM1T/">▶ Open original</span><span class="btn cb" title="arec:a1b2c3d4-0004-4111-8111-444444444444">🚀 Shot</span><span class="btn cb" title="aedi:a1b2c3d4-0004-4111-8111-444444444444">✏️ Edit</span><span class="btn cb" title="asch:a1b2c3d4-0004-4111-8111-444444444444">📅 Schedule</span><span class="btn cb" title="aurg:a1b2c3d4-0004-4111-8111-444444444444">⚡ Urgent</span><span class="btn cb" title="aarc:a1b2c3d4-0004-4111-8111-444444444444">🗑 Archive</span><span class="btn cb" title="aret:a1b2c3d4-0004-4111-8111-444444444444">🔄 Retry</span></div>
+      </div>
+    </div>
+    <div class="sample">
+      <div class="label"><span class="num">5</span>Duplicate detected</div>
+      <div class="bubble bot">
+        <div class="msg">⚠️ <b>Already saved</b> as #127
+📸 IG · @datawithbaraa
+
+📌 Idea · ● Medium · 📅 —</div>
+        <div class="time">16:23</div>
+        <div class="kb"><span class="btn cb" title="aope:a1b2c3d4-0001-4111-8111-111111111111">Open existing</span></div>
+      </div>
+    </div>
+    <div class="sample">
+      <div class="label"><span class="num">6</span>Long caption · truncation</div>
+      <div class="bubble bot">
+        <div class="msg">🎬 <b>A very long title that keeps going far past any sensible length because the caption began with a sentence and never…</b>
+𝕏 X · @levelsio
+🏷 #pricing #teardown #saas #growth #thread
+
+A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page teardown. A pricing page…
+
+📌 Published · ○ Low · 📅 —</div>
+        <div class="time">16:23</div>
+        <div class="kb"><span class="btn url" title="https://x.com/levelsio">▶ Open original</span><span class="btn cb" title="arec:a1b2c3d4-0005-4111-8111-555555555555">🚀 Shot</span><span class="btn cb" title="aedi:a1b2c3d4-0005-4111-8111-555555555555">✏️ Edit</span><span class="btn cb" title="asch:a1b2c3d4-0005-4111-8111-555555555555">📅 Schedule</span><span class="btn cb" title="aurg:a1b2c3d4-0005-4111-8111-555555555555">⚡ Urgent</span><span class="btn cb" title="aarc:a1b2c3d4-0005-4111-8111-555555555555">🗑 Archive</span></div>
+      </div>
+    </div></div>
+<div class="note">
+  Rendering notes: Telegram shows plain bubbles in the user's own theme, so colours here only
+  approximate a dark client. Bold, italic, hashtags, line breaks and inline keyboard buttons are
+  real. Buttons with a URL open the original post; the rest send a callback action.
+</div>
+</body>
+</html>
