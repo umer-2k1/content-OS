@@ -4,9 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#08080a" />
+    <script>
+      // applied before first paint so the stored theme wins with no flash
+      try {
+        var q = new URLSearchParams(location.search).get('theme')
+        var t = q || localStorage.getItem('content-os-theme')
+        document.documentElement.classList.toggle('dark', t !== 'light')
+      } catch (e) {
+        document.documentElement.classList.add('dark')
+      }
+    </script>
     <title>Content OS</title>
   </head>
-  <body class="bg-background text-foreground">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
