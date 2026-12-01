@@ -5,6 +5,7 @@ import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { AiPage } from '@/features/ai/ai-page'
 import { CalendarPage } from '@/features/calendar/calendar-page'
 import { CreatorsPage } from '@/features/creators/creators-page'
+import { ContentDetailPage } from '@/features/library/content-detail-page'
 import { LibraryPage } from '@/features/library/library-page'
 import { MusicPage } from '@/features/music/music-page'
 import { NotesPage } from '@/features/notes/notes-page'
@@ -51,9 +52,15 @@ const pageRouteTree = pageRoutes.map((route) =>
   createRoute({ getParentRoute: () => shellRoute, path: route.path, component: route.component }),
 )
 
+const contentDetailRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/library/$itemId',
+  component: ContentDetailPage,
+})
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
-  shellRoute.addChildren([dashboardRoute, ...pageRouteTree]),
+  shellRoute.addChildren([dashboardRoute, contentDetailRoute, ...pageRouteTree]),
 ])
 
 export const router = createRouter({

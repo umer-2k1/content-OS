@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Instagram, Play, Twitter, Youtube } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -33,10 +34,10 @@ export function ContentCard({ item }: { item: ContentItem }) {
 
   return (
     <article className="group overflow-hidden rounded-[var(--radius-card)] border border-line bg-panel transition-colors hover:border-foreground/20">
-      <a
-        href={item.source_url}
-        target="_blank"
-        rel="noreferrer"
+      <Link
+        to="/library/$itemId"
+        params={{ itemId: item.id }}
+        aria-label={`Open ${item.title}`}
         className="relative block aspect-[4/5] overflow-hidden bg-foreground/5"
       >
         {item.thumbnail_url ? (
@@ -61,7 +62,7 @@ export function ContentCard({ item }: { item: ContentItem }) {
             {String(item.duration_seconds % 60).padStart(2, '0')}
           </span>
         ) : null}
-      </a>
+      </Link>
 
       <div className="space-y-2 p-3">
         <h3 className="line-clamp-2 text-[12.5px] font-medium leading-snug">{item.title}</h3>
