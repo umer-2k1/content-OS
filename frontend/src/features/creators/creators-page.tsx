@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Instagram, Plus, Twitter, Youtube } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { Button } from '@/components/ui/button'
+import { Tabs } from '@/components/ui/tabs'
 
 type Platform = 'instagram' | 'youtube' | 'twitter' | 'tiktok' | 'other'
 
@@ -127,20 +128,16 @@ export function CreatorsPage() {
         </form>
       ) : null}
 
-      <div className="flex gap-1 border-b border-line text-[12px]">
-        {(['all', 'instagram', 'youtube', 'twitter'] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setFilter(value)}
-            className={`border-b-2 px-3 py-1.5 ${
-              filter === value ? 'border-accent text-foreground' : 'border-transparent text-muted'
-            }`}
-          >
-            {value === 'all' ? 'All' : value === 'twitter' ? 'X' : value}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        value={filter}
+        onChange={(value) => setFilter(value as Platform | 'all')}
+        items={[
+          { value: 'all', label: 'All', count: items.length },
+          { value: 'instagram', label: 'Instagram' },
+          { value: 'youtube', label: 'YouTube' },
+          { value: 'twitter', label: 'X' },
+        ]}
+      />
 
       {items.length === 0 ? (
         <div className="rounded-[var(--radius-card)] border border-dashed border-line p-10 text-center text-[13px] text-muted">

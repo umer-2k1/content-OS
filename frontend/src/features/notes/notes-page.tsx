@@ -89,8 +89,8 @@ export function NotesPage() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
-      <div className="flex flex-col rounded-[var(--radius-card)] border border-line bg-panel">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-panel">
         <header className="flex items-center gap-2 border-b border-line px-3 py-2.5">
           <span className="t-card">Notes</span>
           <span className="t-meta">{items.length}</span>
@@ -115,7 +115,7 @@ export function NotesPage() {
           className="px-1"
         />
 
-        <div className="max-h-[62vh] flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           {items.length === 0 ? (
             <p className="p-4 t-meta">No notes yet. Add the first technique you want to remember.</p>
           ) : (
@@ -143,9 +143,9 @@ export function NotesPage() {
         </div>
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-line bg-panel">
+      <div className="flex min-w-0 flex-col rounded-[var(--radius-card)] border border-line bg-panel lg:h-[calc(100dvh-9.5rem)]">
         {active ? (
-          <div className="space-y-3 p-4">
+          <div className="mx-auto w-full max-w-3xl space-y-3 overflow-y-auto p-4 sm:p-5">
             <div className="flex items-center gap-2">
               <input
                 value={active.title}
@@ -213,8 +213,17 @@ export function NotesPage() {
             ) : null}
           </div>
         ) : (
-          <div className="grid min-h-64 place-items-center p-6 t-meta">
-            Select a note, or create one.
+          <div className="grid min-h-[420px] place-items-center p-8 text-center">
+            <div className="max-w-xs space-y-2">
+              <div className="mx-auto grid h-10 w-10 place-items-center rounded-xl border border-line bg-panel-2">
+                <Pin className="h-4 w-4 text-muted" aria-hidden />
+              </div>
+              <p className="t-card">No note selected</p>
+              <p className="t-meta">
+                Pick a note from the list, or press the plus to start one. Techniques, hooks and
+                learnings all live here.
+              </p>
+            </div>
           </div>
         )}
       </div>

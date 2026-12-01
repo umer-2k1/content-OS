@@ -24,7 +24,7 @@ export function Tabs({
   return (
     <div
       role="tablist"
-      className={cn('flex gap-1 overflow-x-auto border-b border-line', className)}
+      className={cn('no-scrollbar flex flex-wrap gap-x-1 border-b border-line', className)}
     >
       {items.map((item) => {
         const active = item.value === value
@@ -36,7 +36,7 @@ export function Tabs({
             aria-selected={active}
             onClick={() => onChange(item.value)}
             className={cn(
-              'relative -mb-px whitespace-nowrap border-b-2 px-3 py-2 text-[12.5px] transition-colors',
+              'relative -mb-px whitespace-nowrap border-b-2 px-2.5 py-2 text-[12.5px] transition-colors',
               'hover:text-foreground',
               active
                 ? 'border-accent text-foreground'
