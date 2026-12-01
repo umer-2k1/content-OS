@@ -1,0 +1,89 @@
+services:
+  - type: web
+    name: content-os-api
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: OWNER_PIN
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_TIMEZONE
+        value: Asia/Karachi
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEFAULT_CHAT_MODEL
+        sync: false
+      - key: DEFAULT_CAPTURE_MODEL
+        sync: false
+      - key: AI_MODEL_FALLBACKS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: TELEGRAM_ALLOWED_CHAT_IDS
+        sync: false
+      - key: TELEGRAM_PUBLIC_WEBHOOK_URL
+        sync: false
+
+  # The worker shares the image and the database; only the command differs.
+  - type: worker
+    name: content-os-worker
+    runtime: docker
+    plan: starter
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    dockerCommand: python -m app.jobs.worker
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: OWNER_PIN
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: AI_MODEL_FALLBACKS
+        sync: false
+      - key: DEFAULT_CHAT_MODEL
+        sync: false
+      - key: DEFAULT_CAPTURE_MODEL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: WORKER_ENABLED
+        value: "true"

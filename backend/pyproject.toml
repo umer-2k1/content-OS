@@ -22,7 +22,13 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
-ignore = ["E501"]
+ignore = [
+  "E501",     # line length is handled by the formatter, not the linter
+  "B008",     # FastAPI Depends()/Query() in defaults is the framework's idiom
+  "UP042",    # str+Enum is deliberate here: values must serialise as plain strings
+  "SIM105",   # explicit try/except is clearer than contextlib.suppress in hot paths
+  "ASYNC109", # our own timeout argument mirrors httpx's API
+]
 
 [tool.mypy]
 python_version = "3.12"
