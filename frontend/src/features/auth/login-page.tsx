@@ -74,7 +74,7 @@ export function LoginPage() {
   }, [press, backspace, pin, submit])
 
   return (
-    <div className="grid min-h-dvh place-items-center px-4">
+    <div className="grid h-full place-items-center overflow-y-auto px-4 py-8">
       <div className="w-full max-w-sm">
         <div className="mb-7 text-center">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-accent">
