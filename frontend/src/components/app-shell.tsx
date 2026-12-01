@@ -94,8 +94,10 @@ function ShellBody() {
           </div>
         </header>
 
-        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-24 sm:p-6 lg:pb-6">
-          <Outlet />
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="mx-auto w-full max-w-[1440px] p-4 pb-24 sm:p-6 lg:pb-8">
+            <Outlet />
+          </div>
         </main>
 
         {/* Mobile bottom bar */}
