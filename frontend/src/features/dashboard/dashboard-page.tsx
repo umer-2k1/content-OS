@@ -84,7 +84,7 @@ export function DashboardPage() {
                   <span className="text-muted">{stage.label}</span>
                   <span>{stage.count}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-white/5">
+                <div className="h-1.5 rounded-full bg-foreground/5">
                   <div className={`h-full w-0 rounded-full ${stage.tone}`} />
                 </div>
               </div>

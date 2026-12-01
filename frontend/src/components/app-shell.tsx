@@ -1,7 +1,8 @@
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { Bell, Menu, Plus, Search } from 'lucide-react'
+import { Bell, Menu, Moon, Plus, Search, Sun } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { mainNav } from '@/lib/nav'
+import { useTheme } from '@/lib/theme'
 import { Button } from '@/components/ui/button'
 
 /**
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button'
  */
 export function AppShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const { theme, toggleTheme } = useTheme()
   const current = mainNav.find((item) => item.to === pathname)
 
   return (
@@ -41,7 +43,7 @@ export function AppShell() {
             </div>
             <Link
               to="/settings"
-              className="mt-2 block rounded-md border border-line bg-panel-2 py-1.5 text-center text-[11px] hover:bg-white/5"
+              className="mt-2 block rounded-md border border-line bg-panel-2 py-1.5 text-center text-[11px] hover:bg-foreground/5"
             >
               Check connection
             </Link>
@@ -63,6 +65,19 @@ export function AppShell() {
             <Button size="sm">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Add
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5" aria-hidden />
+              ) : (
+                <Moon className="h-3.5 w-3.5" aria-hidden />
+              )}
             </Button>
             <Button variant="outline" size="icon" aria-label="Notifications">
               <Bell className="h-3.5 w-3.5" aria-hidden />
@@ -114,7 +129,7 @@ function NavLink({ item, active }: { item: (typeof mainNav)[number]; active: boo
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors',
-        active ? 'bg-white/5 text-foreground' : 'text-muted hover:bg-white/5 hover:text-foreground',
+        active ? 'bg-foreground/5 text-foreground' : 'text-muted hover:bg-foreground/5 hover:text-foreground',
       )}
     >
       <item.icon className={cn('h-4 w-4', active && 'text-accent-soft')} aria-hidden />

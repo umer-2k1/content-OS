@@ -6,7 +6,7 @@ const badgeVariants = cva(
   {
     variants: {
       tone: {
-        neutral: 'bg-white/5 text-muted border border-line',
+        neutral: 'bg-foreground/5 text-muted border border-line',
         idea: 'bg-stage-idea/15 text-stage-idea border border-stage-idea/25',
         recorded: 'bg-stage-recorded/15 text-stage-recorded border border-stage-recorded/25',
         editing: 'bg-stage-editing/15 text-stage-editing border border-stage-editing/25',
