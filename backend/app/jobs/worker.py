@@ -18,6 +18,7 @@ from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.logging import configure_logging, get_logger
 from app.jobs.capture import run_capture
+from app.jobs.reminder import maybe_enqueue_digest, run_reminder
 from app.models.job import JobKind, ProcessingJob
 from app.services import jobs as job_service
 
@@ -26,6 +27,7 @@ WORKER_ID = f"{socket.gethostname()}:{os.getpid()}"
 
 HANDLERS = {
     JobKind.capture: run_capture,
+    JobKind.reminder: run_reminder,
 }
 
 
@@ -77,6 +79,13 @@ async def main() -> None:
     running: set[asyncio.Task] = set()
 
     while not stop.is_set():
+        # cheap daily check; enqueues at most one digest per day
+        async with SessionLocal() as db:
+            try:
+                await maybe_enqueue_digest(db)
+            except Exception as exc:
+                log.warning("worker.digest_check_failed", error=str(exc)[:200])
+
         async with semaphore:
             did_work = await run_once()
             if did_work:
