@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.models.base import Base
 import app.models.content  # noqa: F401  (import registers the tables)
 import app.models.job  # noqa: F401
+import app.models.telegram  # noqa: F401
 import app.models.user  # noqa: F401
 
 config = context.config

@@ -7,6 +7,7 @@ table defined in another module, and the first flush fails at runtime.
 from app.models.base import Base
 from app.models.content import ContentItem, ContentStage, ContentStageEvent, Priority
 from app.models.job import JobKind, JobStatus, ProcessingJob
+from app.models.telegram import TelegramUpdate
 from app.models.user import Session, User
 
 __all__ = [
@@ -19,5 +20,6 @@ __all__ = [
     "Priority",
     "ProcessingJob",
     "Session",
+    "TelegramUpdate",
     "User",
 ]
