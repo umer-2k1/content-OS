@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter } from '@tanstack/react-rout
 import { AppShell } from '@/components/app-shell'
 import { LoginPage } from '@/features/auth/login-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
+import { LibraryPage } from '@/features/library/library-page'
 import { PlaceholderPage } from '@/features/placeholder-page'
 
 const rootRoute = createRootRoute()
@@ -30,7 +31,6 @@ const dashboardRoute = createRoute({
  * feature lands. Every one is replaced in its own phase.
  */
 const placeholders = [
-  { path: '/library', title: 'Library', description: 'Every saved reference, filterable.' },
   {
     path: '/pipeline',
     title: 'Pipeline',
@@ -52,9 +52,15 @@ const placeholderRoutes = placeholders.map((item) =>
   }),
 )
 
+const libraryRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/library',
+  component: LibraryPage,
+})
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
-  shellRoute.addChildren([dashboardRoute, ...placeholderRoutes]),
+  shellRoute.addChildren([dashboardRoute, libraryRoute, ...placeholderRoutes]),
 ])
 
 export const router = createRouter({
