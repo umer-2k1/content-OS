@@ -25,6 +25,8 @@ class Note(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     title: Mapped[str] = mapped_column(String(240), nullable=False)
     body_md: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    # rendered HTML from the rich text editor; body_md stays a plain-text excerpt for search
+    body_html: Mapped[str | None] = mapped_column(Text)
     category: Mapped[str | None] = mapped_column(String(40))
     is_pinned: Mapped[bool] = mapped_column(default=False, nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

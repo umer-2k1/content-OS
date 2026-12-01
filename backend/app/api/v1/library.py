@@ -14,8 +14,10 @@ from app.core.db import get_session
 from app.core.deps import AuthContext, get_auth_context
 from app.models.content import Platform
 from app.models.creator import Creator, CreatorProfile
+from app.models.job import JobKind
 from app.models.music import MusicTrack
 from app.models.note import Note, NoteLink
+from app.services import jobs as job_service
 from app.services.urls import parse_url
 
 router = APIRouter()
@@ -107,7 +109,7 @@ async def create_track(
         source_url=payload.url,
         source_url_normalized=normalized,
         source_platform=platform.value,
-        ai_state="skipped",
+        ai_state="pending",
     )
     db.add(track)
     await db.commit()
@@ -128,6 +130,25 @@ async def patch_track(
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(track, field, value)
     await db.commit()
+    await db.refresh(track)
+    return TrackOut.model_validate(track)
+
+
+@router.post("/music/{track_id}/enrich", response_model=TrackOut)
+async def enrich_track(
+    track_id: uuid.UUID,
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> TrackOut:
+    """Queues AI identification. The row is returned immediately, still unenriched."""
+    track = await db.get(MusicTrack, track_id)
+    if track is None or track.user_id != context.user.id:
+        raise HTTPException(status_code=404, detail={"error": {"code": "not_found", "message": "Track not found"}})
+    track.ai_state = "pending"
+    await db.commit()
+    await job_service.enqueue(
+        db, kind=JobKind.ai_enrich, user_id=context.user.id, entity_type="music", entity_id=track.id
+    )
     await db.refresh(track)
     return TrackOut.model_validate(track)
 
@@ -247,6 +268,7 @@ async def delete_creator(
 class NoteIn(BaseModel):
     title: str = Field(min_length=1, max_length=240)
     body_md: str = ""
+    body_html: str | None = None
     category: str | None = None
     content_item_ids: list[uuid.UUID] = []
 
@@ -254,6 +276,7 @@ class NoteIn(BaseModel):
 class NotePatch(BaseModel):
     title: str | None = None
     body_md: str | None = None
+    body_html: str | None = None
     category: str | None = None
     is_pinned: bool | None = None
 
@@ -262,6 +285,7 @@ class NoteOut(BaseModel):
     id: uuid.UUID
     title: str
     body_md: str
+    body_html: str | None = None
     category: str | None = None
     is_pinned: bool
     created_at: datetime
@@ -299,6 +323,7 @@ async def create_note(
         user_id=context.user.id,
         title=payload.title,
         body_md=payload.body_md,
+        body_html=payload.body_html,
         category=payload.category,
     )
     db.add(note)
