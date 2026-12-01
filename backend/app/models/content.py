@@ -135,6 +135,8 @@ class ContentItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     notes: Mapped[str | None] = mapped_column(Text)
     why_saved: Mapped[str | None] = mapped_column(Text)
+    # manual order inside a kanban column; null means "not placed yet"
+    position: Mapped[int | None] = mapped_column(Integer, index=True)
 
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
