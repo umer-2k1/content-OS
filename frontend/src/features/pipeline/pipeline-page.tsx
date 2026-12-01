@@ -53,7 +53,7 @@ export function PipelinePage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">Pipeline</h1>
+        <h1 className="t-display">Pipeline</h1>
         <p className="mt-0.5 text-[13px] text-muted">
           Drag a card, or use the arrow on it to move one stage forward.
         </p>

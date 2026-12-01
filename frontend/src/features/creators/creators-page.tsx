@@ -72,7 +72,7 @@ export function CreatorsPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Creators</h1>
+          <h1 className="t-display">Creators</h1>
           <p className="mt-0.5 text-[13px] text-muted">{items.length} saved</p>
         </div>
         <Button size="sm" className="ml-auto" onClick={() => setAdding((v) => !v)}>
@@ -155,7 +155,7 @@ export function CreatorsPage() {
                   {creator.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">
-                  <h3 className="truncate text-[12.5px] font-medium">{creator.name}</h3>
+                  <h3 className="truncate t-card">{creator.name}</h3>
                   <p className="truncate text-[10.5px] text-muted">{creator.niche ?? 'no niche'}</p>
                 </div>
               </div>

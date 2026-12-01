@@ -65,7 +65,7 @@ export function ContentCard({ item }: { item: ContentItem }) {
       </Link>
 
       <div className="space-y-2 p-3">
-        <h3 className="line-clamp-2 text-[12.5px] font-medium leading-snug">{item.title}</h3>
+        <h3 className="line-clamp-2 t-card leading-snug">{item.title}</h3>
         {item.creator_name ? (
           <p className="truncate text-[11px] text-muted">{item.creator_name}</p>
         ) : null}

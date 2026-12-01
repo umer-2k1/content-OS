@@ -51,7 +51,7 @@ export function MusicPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Music</h1>
+          <h1 className="t-display">Music</h1>
           <p className="mt-0.5 text-[13px] text-muted">{items.length} tracks you can reuse</p>
         </div>
         <Button size="sm" className="ml-auto" onClick={() => setAdding((v) => !v)}>
@@ -103,7 +103,7 @@ export function MusicPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="truncate text-[12.5px] font-medium">{track.title}</h3>
+                  <h3 className="truncate t-card">{track.title}</h3>
                   <button
                     type="button"
                     aria-label="Toggle favourite"

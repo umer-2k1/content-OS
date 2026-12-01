@@ -48,7 +48,7 @@ export function LibraryPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Library</h1>
+          <h1 className="t-display">Library</h1>
           <p className="mt-0.5 text-[13px] text-muted">
             {counts.data ? `${counts.data.total} items` : 'loading…'}
           </p>

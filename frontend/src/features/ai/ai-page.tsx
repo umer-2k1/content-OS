@@ -59,7 +59,7 @@ export function AiPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">AI &amp; Models</h1>
+        <h1 className="t-display">AI &amp; Models</h1>
         <p className="mt-0.5 text-[13px] text-muted">
           Live catalogue from the provider. Free models are rate limited, so the app falls
           back down this list automatically.
@@ -73,7 +73,7 @@ export function AiPage() {
               <span
                 className={`h-2 w-2 rounded-full ${provider.configured ? 'bg-stage-ready' : 'bg-stage-editing'}`}
               />
-              <span className="text-[12.5px] font-medium capitalize">{provider.name}</span>
+              <span className="t-card capitalize">{provider.name}</span>
               <Badge tone={provider.configured ? 'ready' : 'neutral'} className="ml-auto">
                 {provider.configured ? 'connected' : 'no key'}
               </Badge>
@@ -96,7 +96,7 @@ export function AiPage() {
       <section className="rounded-[var(--radius-card)] border border-line">
         <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
           <Sparkles className="h-3.5 w-3.5 text-accent-soft" aria-hidden />
-          <span className="text-[12.5px] font-medium">Catalogue</span>
+          <span className="t-card">Catalogue</span>
           <span className="text-[10.5px] text-muted">{models.data?.total ?? 0} models</span>
 
           <div className="ml-auto flex flex-wrap items-center gap-2">

@@ -54,7 +54,7 @@ export function CalendarPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">Calendar</h1>
+        <h1 className="t-display">Calendar</h1>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -73,7 +73,7 @@ export function CalendarPage() {
             <ChevronRight className="h-3.5 w-3.5" aria-hidden />
           </button>
         </div>
-        <span className="text-[13px] font-medium">
+        <span className="t-card">
           {cursor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
         </span>
         <button

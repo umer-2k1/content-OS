@@ -52,12 +52,12 @@ export function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-4">
-      <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+      <h1 className="t-display">Settings</h1>
 
       <section className="rounded-[var(--radius-card)] border border-line bg-panel">
         <header className="flex items-center border-b border-line px-4 py-3">
           <div>
-            <h2 className="text-[12.5px] font-medium">Publishing accounts</h2>
+            <h2 className="t-card">Publishing accounts</h2>
             <p className="mt-0.5 text-[10.5px] text-muted">Destinations shown on every card.</p>
           </div>
           <Button size="sm" className="ml-auto" onClick={() => setAdding((v) => !v)}>
@@ -125,7 +125,7 @@ export function SettingsPage() {
 
       <section className="rounded-[var(--radius-card)] border border-line bg-panel">
         <header className="border-b border-line px-4 py-3">
-          <h2 className="text-[12.5px] font-medium">Security</h2>
+          <h2 className="t-card">Security</h2>
         </header>
         <div className="space-y-3 p-4">
           <div className="flex items-center gap-2 text-[12px]">
@@ -161,7 +161,7 @@ export function SettingsPage() {
 
       <section className="rounded-[var(--radius-card)] border border-line bg-panel">
         <header className="border-b border-line px-4 py-3">
-          <h2 className="text-[12.5px] font-medium">Telegram</h2>
+          <h2 className="t-card">Telegram</h2>
         </header>
         <div className="space-y-2 p-4 text-[11.5px]">
           {telegram.isLoading ? (

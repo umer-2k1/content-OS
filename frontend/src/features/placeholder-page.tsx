@@ -10,7 +10,7 @@ export function PlaceholderPage({ title, description }: PlaceholderProps) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="t-display">{title}</h1>
         <p className="mt-0.5 text-[13px] text-muted">{description}</p>
       </div>
       <Card className="grid min-h-64 place-items-center p-6 text-center text-[13px] text-muted">

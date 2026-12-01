@@ -56,7 +56,7 @@ export function NotesPage() {
     <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
       <div className="rounded-[var(--radius-card)] border border-line bg-panel">
         <header className="flex items-center border-b border-line px-3 py-2.5">
-          <span className="text-[13px] font-medium">Notes</span>
+          <span className="t-card">Notes</span>
           <Button size="icon" className="ml-auto h-7 w-7" onClick={() => setCreating((v) => !v)} aria-label="New note">
             <Plus className="h-3.5 w-3.5" aria-hidden />
           </Button>
