@@ -1,0 +1,105 @@
+"""Telegram Bot API client. Thin, typed, and never logs the token."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+
+from app.core.config import settings
+from app.core.logging import get_logger
+
+log = get_logger(__name__)
+
+
+class TelegramError(Exception):
+    pass
+
+
+def is_configured() -> bool:
+    return bool(settings.telegram_bot_token)
+
+
+def _endpoint(method: str) -> str:
+    return f"https://api.telegram.org/bot{settings.telegram_bot_token}/{method}"
+
+
+async def call(method: str, payload: dict[str, Any], *, timeout: float = 15) -> dict:
+    """Single call wrapper. Raises TelegramError with a safe message on failure."""
+    if not is_configured():
+        raise TelegramError("Telegram is not configured")
+
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            response = await client.post(_endpoint(method), json=payload)
+    except httpx.HTTPError as exc:
+        raise TelegramError(f"transport: {exc}") from exc
+
+    data = response.json() if response.content else {}
+    if response.status_code >= 400 or not data.get("ok", False):
+        description = str(data.get("description", ""))[:200]
+        log.warning("telegram.call_failed", method=method, status=response.status_code, description=description)
+        raise TelegramError(description or f"HTTP {response.status_code}")
+    return data
+
+
+async def send_message(
+    chat_id: int,
+    text: str,
+    *,
+    reply_markup: dict | None = None,
+    disable_preview: bool = True,
+    reply_to: int | None = None,
+) -> dict:
+    payload: dict[str, Any] = {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "link_preview_options": {"is_disabled": disable_preview},
+    }
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+    if reply_to:
+        payload["reply_to_message_id"] = reply_to
+    return await call("sendMessage", payload)
+
+
+async def edit_message(
+    chat_id: int,
+    message_id: int,
+    text: str,
+    *,
+    reply_markup: dict | None = None,
+) -> dict:
+    payload: dict[str, Any] = {
+        "chat_id": chat_id,
+        "message_id": message_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "link_preview_options": {"is_disabled": True},
+    }
+    if reply_markup is not None:
+        payload["reply_markup"] = reply_markup
+    return await call("editMessageText", payload)
+
+
+async def answer_callback(callback_query_id: str, text: str | None = None) -> dict:
+    payload: dict[str, Any] = {"callback_query_id": callback_query_id}
+    if text:
+        payload["text"] = text[:200]
+    return await call("answerCallbackQuery", payload)
+
+
+async def set_webhook(url: str, secret: str) -> dict:
+    return await call(
+        "setWebhook",
+        {
+            "url": url,
+            "secret_token": secret,
+            "allowed_updates": ["message", "edited_message", "callback_query"],
+        },
+    )
+
+
+async def get_me() -> dict:
+    return await call("getMe", {})
