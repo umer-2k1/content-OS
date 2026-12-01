@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import type { ContentItem } from '@/features/library/library-api'
@@ -27,6 +27,18 @@ function iso(date: Date): string {
 
 export function CalendarPage() {
   const [cursor, setCursor] = useState(() => startOfMonth(new Date()))
+  const queryClient = useQueryClient()
+  const [dragging, setDragging] = useState<{ id: string; kind: CalKind } | null>(null)
+
+  /** Dropping a chip on another day reschedules it. Due dates stay due dates. */
+  const reschedule = useMutation({
+    mutationFn: ({ id, kind, day }: { id: string; kind: CalKind; day: string }) =>
+      apiFetch(`/content/${id}`, {
+        method: 'PATCH',
+        body: kind === 'due' ? { due_at: `${day}T18:00:00Z` } : { scheduled_for: `${day}T18:00:00Z` },
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['calendar'] }),
+  })
 
   const from = iso(cursor)
   const to = iso(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0))
@@ -96,6 +108,13 @@ export function CalendarPage() {
             return (
               <div
                 key={key}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={() => {
+                  if (dragging) {
+                    reschedule.mutate({ id: dragging.id, kind: dragging.kind, day: key })
+                    setDragging(null)
+                  }
+                }}
                 className={cn(
                   'min-h-[92px] bg-panel p-1.5',
                   !day.inMonth && 'bg-panel-2/30 text-muted/40',
@@ -110,7 +129,9 @@ export function CalendarPage() {
                       href={entry.source_url}
                       target="_blank"
                       rel="noreferrer"
-                      title={entry.title}
+                      draggable
+                      onDragStart={() => setDragging({ id: entry.id, kind: entry.calendar_kind })}
+                      title={`${entry.title} — drag to move`}
                       className={cn(
                         'block truncate rounded border px-1 py-0.5 text-[9.5px]',
                         entry.calendar_kind === 'due'
