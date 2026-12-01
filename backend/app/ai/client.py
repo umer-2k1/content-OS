@@ -68,15 +68,23 @@ async def complete(
     if not providers:
         raise AIUnavailable("No AI provider is configured")
 
+    # A free tier answering 429 is normal, not exceptional: try the configured
+    # alternatives before declaring the whole AI layer unavailable.
+    attempts: list[str] = [model]
+    for candidate in (m.strip() for m in settings.ai_model_fallbacks.split(",")):
+        if candidate and candidate not in attempts:
+            attempts.append(candidate)
+
     messages: list[dict[str, str]] = []
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
 
     errors: list[str] = []
-    for name, base_url, api_key in providers:
+    for attempt_model in attempts:
+      for name, base_url, api_key in providers:
         body: dict[str, Any] = {
-            "model": model_for(name, model),
+            "model": model_for(name, attempt_model),
             "messages": messages,
             "temperature": temperature,
         }
@@ -96,12 +104,17 @@ async def complete(
                     },
                 )
         except httpx.HTTPError as exc:
-            errors.append(f"{name}: {exc}")
+            errors.append(f"{name}/{attempt_model}: {exc}")
             continue
 
         if response.status_code >= 400:
-            errors.append(f"{name}: HTTP {response.status_code}")
-            log.warning("ai.provider_failed", provider=name, status=response.status_code)
+            errors.append(f"{name}/{attempt_model}: HTTP {response.status_code}")
+            log.warning(
+                "ai.provider_failed",
+                provider=name,
+                model=attempt_model,
+                status=response.status_code,
+            )
             continue
 
         payload = response.json()

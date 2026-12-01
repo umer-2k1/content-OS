@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     default_vision_model: str = ""
     default_embed_model: str = ""
     ai_request_timeout_seconds: int = 45
+    ai_model_fallbacks: str = ""
 
     # Storage
     storage_provider: Literal["cloudinary", "s3", "r2"] = "cloudinary"
