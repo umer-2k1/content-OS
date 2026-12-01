@@ -5,7 +5,6 @@ import { AppShell } from '@/components/app-shell'
 import { LoginPage } from '@/features/auth/login-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { AiPage } from '@/features/ai/ai-page'
-import { CalendarPage } from '@/features/calendar/calendar-page'
 import { CreatorsPage } from '@/features/creators/creators-page'
 import { ContentDetailPage } from '@/features/library/content-detail-page'
 import { LibraryPage } from '@/features/library/library-page'
@@ -17,6 +16,24 @@ import { SettingsPage } from '@/features/settings/settings-page'
 const NotesPage = lazy(() =>
   import('@/features/notes/notes-page').then((module) => ({ default: module.NotesPage })),
 )
+
+const CalendarPage = lazy(() =>
+  import('@/features/calendar/calendar-page').then((module) => ({ default: module.CalendarPage })),
+)
+
+function CalendarRoute() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-40 place-items-center">
+          <Loader2 className="h-4 w-4 animate-spin text-muted" aria-label="Loading calendar" />
+        </div>
+      }
+    >
+      <CalendarPage />
+    </Suspense>
+  )
+}
 
 function NotesRoute() {
   return (
@@ -60,7 +77,7 @@ const dashboardRoute = createRoute({
 const pageRoutes = [
   { path: '/library', component: LibraryPage },
   { path: '/pipeline', component: PipelinePage },
-  { path: '/calendar', component: CalendarPage },
+  { path: '/calendar', component: CalendarRoute },
   { path: '/music', component: MusicPage },
   { path: '/creators', component: CreatorsPage },
   { path: '/notes', component: NotesRoute },

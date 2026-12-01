@@ -1,11 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import FullCalendar from '@fullcalendar/react'
+import dayGridPlugin from '@fullcalendar/daygrid'
+import timeGridPlugin from '@fullcalendar/timegrid'
+import interactionPlugin from '@fullcalendar/interaction'
+import type { EventDropArg } from '@fullcalendar/core'
+import type { EventInput } from '@fullcalendar/core'
 import { apiFetch } from '@/lib/api'
 import type { ContentItem } from '@/features/library/library-api'
-import { cn } from '@/lib/utils'
 
-type CalKind = 'due' | 'scheduled'
+type CalKind = 'due' | 'scheduled' | 'published'
 
 interface CalendarResponse {
   from: string
@@ -13,77 +17,88 @@ interface CalendarResponse {
   days: Record<string, Array<ContentItem & { calendar_kind: CalKind }>>
 }
 
-function startOfMonth(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), 1)
+const STAGE_COLOUR: Record<string, string> = {
+  idea: '#71717a',
+  recorded: '#3b82f6',
+  editing: '#f59e0b',
+  ready: '#10b981',
+  published: '#8b5cf6',
 }
 
-function addMonths(date: Date, months: number): Date {
-  return new Date(date.getFullYear(), date.getMonth() + months, 1)
-}
-
-function iso(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-}
-
+/**
+ * FullCalendar handles month/week/day, keyboard navigation and multi-day ranges that a
+ * hand-rolled grid gets wrong. We only own the data and the resize/drop writes.
+ */
 export function CalendarPage() {
-  const [cursor, setCursor] = useState(() => startOfMonth(new Date()))
   const queryClient = useQueryClient()
-  const [dragging, setDragging] = useState<{ id: string; kind: CalKind } | null>(null)
+  const calendarRef = useRef<FullCalendar | null>(null)
 
-  /** Dropping a chip on another day reschedules it. Due dates stay due dates. */
-  const reschedule = useMutation({
-    mutationFn: ({ id, kind, day }: { id: string; kind: CalKind; day: string }) =>
-      apiFetch(`/content/${id}`, {
-        method: 'PATCH',
-        body: kind === 'due' ? { due_at: `${day}T18:00:00Z` } : { scheduled_for: `${day}T18:00:00Z` },
-      }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['calendar'] }),
-  })
-
-  const from = iso(cursor)
-  const to = iso(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0))
+  // Long range so a month view never shows an empty trailing week.
+  const range = useMemo(() => {
+    const now = new Date()
+    const from = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+    const to = new Date(now.getFullYear(), now.getMonth() + 2, 0)
+    return { from: iso(from), to: iso(to) }
+  }, [])
 
   const calendar = useQuery({
-    queryKey: ['calendar', from],
-    queryFn: () => apiFetch<CalendarResponse>(`/calendar?from=${from}&to=${to}`),
+    queryKey: ['calendar', range.from, range.to],
+    queryFn: () => apiFetch<CalendarResponse>(`/calendar?from=${range.from}&to=${range.to}`),
   })
 
-  const grid = useMemo(() => buildGrid(cursor), [cursor])
-  const days = calendar.data?.days ?? {}
+  const reschedule = useMutation({
+    mutationFn: ({ id, kind, date }: { id: string; kind: CalKind; date: string }) =>
+      apiFetch(`/content/${id}`, {
+        method: 'PATCH',
+        body: kind === 'due' ? { due_at: date } : { scheduled_for: date },
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['calendar'] }),
+  })
+
+  const events: EventInput[] = useMemo(() => {
+    const days = calendar.data?.days ?? {}
+    const list: EventInput[] = []
+    for (const [day, entries] of Object.entries(days)) {
+      for (const entry of entries) {
+        list.push({
+          id: `${entry.id}:${entry.calendar_kind}`,
+          title: entry.title,
+          start: entry.due_at ?? entry.scheduled_for ?? `${day}T09:00:00`,
+          allDay: true,
+          backgroundColor: `${STAGE_COLOUR[entry.stage] ?? '#71717a'}22`,
+          borderColor: `${STAGE_COLOUR[entry.stage] ?? '#71717a'}66`,
+          textColor: 'var(--foreground)',
+          extendedProps: {
+            contentId: entry.id,
+            kind: entry.calendar_kind,
+            priority: entry.priority,
+            sourceUrl: entry.source_url,
+          },
+        })
+      }
+    }
+    return list
+  }, [calendar.data])
+
+  const onEventDrop = async (info: EventDropArg) => {
+    const { contentId, kind } = info.event.extendedProps as { contentId: string; kind: CalKind }
+    try {
+      await reschedule.mutateAsync({ id: contentId, kind, date: info.event.startStr })
+    } catch {
+      info.revert()
+    }
+  }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="t-display">Calendar</h1>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label="Previous month"
-            onClick={() => setCursor((date) => addMonths(date, -1))}
-            className="grid h-7 w-7 place-items-center rounded-md border border-line bg-panel-2"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            aria-label="Next month"
-            onClick={() => setCursor((date) => addMonths(date, 1))}
-            className="grid h-7 w-7 place-items-center rounded-md border border-line bg-panel-2"
-          >
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-          </button>
+      <div className="flex flex-wrap items-end gap-3">
+        <div>
+          <h1 className="t-display">Calendar</h1>
+          <p className="t-meta mt-0.5">
+            Drag a chip to reschedule. Due dates stay due; scheduled dates stay scheduled.
+          </p>
         </div>
-        <span className="t-card">
-          {cursor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
-        </span>
-        <button
-          type="button"
-          onClick={() => setCursor(startOfMonth(new Date()))}
-          className="h-7 rounded-md border border-line bg-panel-2 px-2 text-[11px] text-muted"
-        >
-          Today
-        </button>
-        <div className="ml-auto flex gap-3 text-[10px] text-muted">
+        <div className="ml-auto flex gap-3 t-meta">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-sm bg-stage-idea" /> due
           </span>
@@ -93,89 +108,43 @@ export function CalendarPage() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-[var(--radius-card)] border border-line">
-        <div className="grid grid-cols-7 bg-panel">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label) => (
-            <div key={label} className="px-2 py-1.5 text-[10px] text-muted">
-              {label}
-            </div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-px bg-line">
-          {grid.map((day) => {
-            const key = iso(day.date)
-            const entries = days[key] ?? []
-            return (
-              <div
-                key={key}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={() => {
-                  if (dragging) {
-                    reschedule.mutate({ id: dragging.id, kind: dragging.kind, day: key })
-                    setDragging(null)
-                  }
-                }}
-                className={cn(
-                  'min-h-[92px] bg-panel p-1.5',
-                  !day.inMonth && 'bg-panel-2/30 text-muted/40',
-                  day.isToday && 'ring-1 ring-inset ring-accent/40',
-                )}
-              >
-                <div className="mb-1 text-[10px] text-muted">{day.date.getDate()}</div>
-                <div className="space-y-1">
-                  {entries.slice(0, 3).map((entry) => (
-                    <a
-                      key={`${entry.id}-${entry.calendar_kind}`}
-                      href={entry.source_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      draggable
-                      onDragStart={() => setDragging({ id: entry.id, kind: entry.calendar_kind })}
-                      title={`${entry.title} — drag to move`}
-                      className={cn(
-                        'block truncate rounded border px-1 py-0.5 text-[9.5px]',
-                        entry.calendar_kind === 'due'
-                          ? 'border-stage-idea/30 bg-stage-idea/15 text-foreground/80'
-                          : 'border-stage-recorded/30 bg-stage-recorded/15 text-stage-recorded',
-                      )}
-                    >
-                      {entry.title}
-                    </a>
-                  ))}
-                  {entries.length > 3 ? (
-                    <span className="block text-[9px] text-muted">+{entries.length - 3} more</span>
-                  ) : null}
-                </div>
-              </div>
-            )
-          })}
-        </div>
+      <div className="rounded-[var(--radius-card)] border border-line bg-panel p-2 sm:p-3">
+        <FullCalendar
+          ref={calendarRef}
+          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+          initialView="dayGridMonth"
+          headerToolbar={{
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay',
+          }}
+          height="auto"
+          dayMaxEvents={3}
+          firstDay={1}
+          nowIndicator
+          editable
+          eventDurationEditable={false}
+          events={events}
+          eventDrop={onEventDrop}
+          eventClick={(info) => {
+            const url = info.event.extendedProps.sourceUrl as string | undefined
+            if (url) window.open(url, '_blank', 'noopener')
+          }}
+          eventTimeFormat={{ hour: 'numeric', minute: '2-digit', meridiem: 'short' }}
+          slotLabelFormat={{ hour: 'numeric', minute: '2-digit', meridiem: 'short' }}
+          eventDisplay="block"
+          dayHeaderFormat={{ weekday: 'short', day: 'numeric' }}
+          buttonText={{ today: 'Today', month: 'Month', week: 'Week', day: 'Day' }}
+        />
       </div>
+
+      {calendar.isError ? (
+        <p className="t-meta text-red-400">Calendar could not load. Check the API.</p>
+      ) : null}
     </div>
   )
 }
 
-function buildGrid(monthStart: Date): Array<{ date: Date; inMonth: boolean; isToday: boolean }> {
-  const first = new Date(monthStart)
-  const weekday = (first.getDay() + 6) % 7 // Monday-first
-  const start = new Date(first)
-  start.setDate(first.getDate() - weekday)
-
-  const today = new Date()
-  return Array.from({ length: 42 }).map((_, index) => {
-    const date = new Date(start)
-    date.setDate(start.getDate() + index)
-    return {
-      date,
-      inMonth: date.getMonth() === monthFirstMonth(monthStart),
-      isToday:
-        date.getDate() === today.getDate() &&
-        date.getMonth() === today.getMonth() &&
-        date.getFullYear() === today.getFullYear(),
-    }
-  })
-}
-
-function monthFirstMonth(monthStart: Date): number {
-  return monthStart.getMonth()
+function iso(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
