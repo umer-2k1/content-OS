@@ -26,7 +26,7 @@ class Creator(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     notes: Mapped[str | None] = mapped_column(Text)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    profiles: Mapped[list["CreatorProfile"]] = relationship(
+    profiles: Mapped[list[CreatorProfile]] = relationship(
         back_populates="creator", cascade="all, delete-orphan", lazy="selectin"
     )
 

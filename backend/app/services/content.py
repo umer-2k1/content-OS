@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Sequence
 
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,7 +15,6 @@ from app.models.content import (
     ContentStage,
     ContentStageEvent,
     Priority,
-    ProcessingState,
 )
 from app.models.user import User
 from app.services.urls import parse_url

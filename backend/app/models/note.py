@@ -29,7 +29,7 @@ class Note(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     is_pinned: Mapped[bool] = mapped_column(default=False, nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    attachments: Mapped[list["NoteAttachment"]] = relationship(
+    attachments: Mapped[list[NoteAttachment]] = relationship(
         back_populates="note", cascade="all, delete-orphan", lazy="selectin"
     )
 

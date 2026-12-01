@@ -139,7 +139,7 @@ class ContentItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
 
-    stage_events: Mapped[list["ContentStageEvent"]] = relationship(
+    stage_events: Mapped[list[ContentStageEvent]] = relationship(
         back_populates="content_item", cascade="all, delete-orphan", order_by="ContentStageEvent.created_at.desc()"
     )
 

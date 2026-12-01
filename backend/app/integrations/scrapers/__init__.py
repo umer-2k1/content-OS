@@ -13,7 +13,7 @@ from typing import Any
 
 from app.core.config import settings
 from app.core.logging import get_logger
-from app.integrations.scrapers.base import ScrapeError, ScrapedMedia, to_media
+from app.integrations.scrapers.base import ScrapedMedia, ScrapeError, to_media
 
 log = get_logger(__name__)
 

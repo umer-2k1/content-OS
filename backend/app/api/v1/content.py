@@ -11,7 +11,6 @@ from app.core.db import get_session
 from app.core.deps import AuthContext, get_auth_context
 from app.models.content import ContentStage, Priority
 from app.models.job import JobKind
-from app.services import jobs as job_service
 from app.schemas.content import (
     ContentCreate,
     ContentDetail,
@@ -22,6 +21,7 @@ from app.schemas.content import (
     StageMove,
 )
 from app.services import content as content_service
+from app.services import jobs as job_service
 from app.services.content import ContentError
 
 router = APIRouter(prefix="/content")

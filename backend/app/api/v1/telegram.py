@@ -10,19 +10,26 @@ Order of checks is the security model:
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Request,
+    status,
+)
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.ai.agent import handle_message
 from app.core.config import settings
 from app.core.db import SessionLocal, get_session
 from app.core.logging import get_logger
 from app.integrations.telegram import client as telegram
 from app.integrations.telegram.card import CardContent, build_card
-from app.ai.agent import handle_message
 from app.models.content import ContentItem, ContentStage, Priority
 from app.models.conversation import AIMessage
 from app.models.job import JobKind
