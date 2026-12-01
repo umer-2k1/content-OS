@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Content OS — UI Mockup</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        bg: '#08080a',
+        panel: '#0f0f12',
+        panel2: '#141418',
+        line: '#222228',
+        ink: '#ececf1',
+        muted: '#8a8a96',
+        accent: '#7c5cff',
+        accent2: '#a78bfa',
+        idea: '#71717a',
+        recorded: '#3b82f6',
+        editing: '#f59e0b',
+        ready: '#10b981',
+        published: '#8b5cf6',
+      },
+      borderRadius: { xl2: '14px' },
+      fontFamily: { sans: ['Inter','ui-sans-serif','system-ui','-apple-system','Segoe UI','sans-serif'] },
+    }
+  }
+}
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background:#08080a; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background:#2a2a31; border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .thumb { background-image: radial-gradient(circle at 30% 20%, #2b2b45, #14141f 65%); }
+  .thumb-2 { background-image: radial-gradient(circle at 70% 30%, #3a2b45, #16121f 65%); }
+  .thumb-3 { background-image: radial-gradient(circle at 40% 70%, #1f3a3a, #0f1717 65%); }
+  .thumb-4 { background-image: radial-gradient(circle at 65% 25%, #453227, #1a1310 65%); }
+  .thumb-5 { background-image: radial-gradient(circle at 35% 40%, #2b3450, #101522 65%); }
+  .grid-bg { background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size: 32px 32px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity:.4; transform: translateY(4px);} to {opacity:1; transform:none;} }
+  .nav-item.active { background:#1a1a20; color:#ececf1; }
+  .nav-item.active .nav-icon { color:#a78bfa; }
+</style>
+</head>
+
+<body class="font-sans text-ink antialiased">
+
+<!-- ══════════════════ TOP BAR (mockup-only) ══════════════════ -->
+<div class="sticky top-0 z-50 border-b border-line bg-black/80 backdrop-blur">
+  <div class="max-w-[1560px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-3">
+    <div class="flex items-center gap-2 mr-2">
+      <div class="w-7 h-7 rounded-lg bg-accent grid place-items-center font-bold text-[13px]">C</div>
+      <span class="font-semibold tracking-tight">Content OS</span>
+      <span class="text-[10px] px-1.5 py-0.5 rounded bg-panel2 border border-line text-muted">MOCKUP v1</span>
+    </div>
+    <nav id="mocknav" class="flex flex-wrap gap-1 text-[13px] text-muted">
+      <button data-view="login"     class="px-2.5 py-1.5 rounded-lg hover:text-ink">1 · Login</button>
+      <button data-view="dashboard" class="px-2.5 py-1.5 rounded-lg hover:text-ink">2 · Dashboard</button>
+      <button data-view="library"   class="px-2.5 py-1.5 rounded-lg hover:text-ink">3 · Library</button>
+      <button data-view="detail"    class="px-2.5 py-1.5 rounded-lg hover:text-ink">4 · Detail</button>
+      <button data-view="pipeline"  class="px-2.5 py-1.5 rounded-lg hover:text-ink">5 · Pipeline</button>
+      <button data-view="calendar"  class="px-2.5 py-1.5 rounded-lg hover:text-ink">6 · Calendar</button>
+      <button data-view="music"     class="px-2.5 py-1.5 rounded-lg hover:text-ink">7 · Music</button>
+      <button data-view="creators"  class="px-2.5 py-1.5 rounded-lg hover:text-ink">8 · Creators</button>
+      <button data-view="notes"     class="px-2.5 py-1.5 rounded-lg hover:text-ink">9 · Notes</button>
+      <button data-view="ai"        class="px-2.5 py-1.5 rounded-lg hover:text-ink">10 · AI</button>
+      <button data-view="settings"  class="px-2.5 py-1.5 rounded-lg hover:text-ink">11 · Settings</button>
+      <button data-view="mobile"    class="px-2.5 py-1.5 rounded-lg hover:text-ink">12 · Mobile</button>
+    </nav>
+  </div>
+</div>
+
+<div class="max-w-[1560px] mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+<!-- ═══════════════════════════════════════════════════════════
+     1 · LOGIN
+     ═══════════════════════════════════════════════════════════ -->
+<section id="view-login" class="view active">
+  <div class="rounded-2xl border border-line grid-bg overflow-hidden">
+    <div class="min-h-[620px] grid place-items-center p-6 relative">
+      <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(600px 300px at 50% 0%, #7c5cff22, transparent)"></div>
+      <div class="w-full max-w-[360px] relative">
+        <div class="text-center mb-7">
+          <div class="w-12 h-12 rounded-xl bg-accent grid place-items-center mx-auto mb-4 shadow-lg shadow-accent/25">
+            <i data-lucide="clapperboard" class="w-6 h-6 text-white"></i>
+          </div>
+          <h1 class="text-2xl font-semibold tracking-tight">Content OS</h1>
+          <p class="text-sm text-muted mt-1">Enter your PIN to continue</p>
+        </div>
+
+        <div class="rounded-xl2 border border-line bg-panel p-5">
+          <div class="flex justify-center gap-2.5 mb-5">
+            <div class="w-11 h-12 rounded-lg border border-line bg-panel2 grid place-items-center text-xl">●</div>
+            <div class="w-11 h-12 rounded-lg border border-line bg-panel2 grid place-items-center text-xl">●</div>
+            <div class="w-11 h-12 rounded-lg border border-line bg-panel2 grid place-items-center text-xl">●</div>
+            <div class="w-11 h-12 rounded-lg border border-accent bg-accent/10 grid place-items-center">
+              <span class="w-2 h-2 rounded-full bg-accent2 animate-pulse"></span>
+            </div>
+            <div class="w-11 h-12 rounded-lg border border-line bg-panel2"></div>
+            <div class="w-11 h-12 rounded-lg border border-line bg-panel2"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">1</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">2</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">3</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">4</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">5</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">6</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">7</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">8</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">9</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm text-muted hover:bg-white/5">⌫</button>
+            <button class="h-11 rounded-lg bg-panel2 border border-line text-sm hover:bg-white/5">0</button>
+            <button class="h-11 rounded-lg bg-accent text-sm font-medium hover:opacity-90">→</button>
+          </div>
+
+          <p class="text-[11px] text-muted text-center mt-4">Locked after 5 wrong attempts for 15 min.</p>
+        </div>
+        <p class="text-center text-[11px] text-muted/70 mt-5">Private. Single owner. No sign-up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP SHELL — wraps views 2..11
+     ═══════════════════════════════════════════════════════════ -->
+<section id="view-dashboard" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden flex min-h-[720px]">
+
+  <!-- Sidebar -->
+  <aside class="hidden lg:flex w-[232px] shrink-0 flex-col border-r border-line bg-panel2/40">
+    <div class="h-14 px-4 flex items-center gap-2 border-b border-line">
+      <div class="w-6 h-6 rounded-md bg-accent grid place-items-center text-[11px] font-bold">C</div>
+      <span class="text-sm font-semibold">Content OS</span>
+    </div>
+    <nav class="p-2 space-y-0.5 text-[13px] text-muted">
+      <a href="#" data-view="dashboard" class="nav-item active flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="layout-dashboard" class="nav-icon w-4 h-4"></i>Dashboard</a>
+      <a href="#" data-view="library" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="library" class="nav-icon w-4 h-4"></i>Library<span class="ml-auto text-[10px] px-1.5 rounded bg-white/5">128</span></a>
+      <a href="#" data-view="pipeline" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="kanban" class="nav-icon w-4 h-4"></i>Pipeline</a>
+      <a href="#" data-view="calendar" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="calendar" class="nav-icon w-4 h-4"></i>Calendar<span class="ml-auto w-1.5 h-1.5 rounded-full bg-editing"></span></a>
+      <div class="h-px bg-line my-2 mx-2"></div>
+      <a href="#" data-view="music" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="music" class="nav-icon w-4 h-4"></i>Music</a>
+      <a href="#" data-view="creators" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="users" class="nav-icon w-4 h-4"></i>Creators</a>
+      <a href="#" data-view="notes" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="notebook-pen" class="nav-icon w-4 h-4"></i>Notes</a>
+      <div class="h-px bg-line my-2 mx-2"></div>
+      <a href="#" data-view="ai" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="sparkles" class="nav-icon w-4 h-4"></i>AI &amp; Models</a>
+      <a href="#" data-view="settings" class="nav-item flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-white/5 hover:text-ink"><i data-lucide="settings" class="nav-icon w-4 h-4"></i>Settings</a>
+    </nav>
+
+    <div class="mt-auto p-3">
+      <div class="rounded-lg border border-line bg-panel p-3">
+        <div class="flex items-center gap-2 text-[11px] text-muted mb-2"><span class="w-1.5 h-1.5 rounded-full bg-ready"></span>Telegram bot online</div>
+        <button class="w-full text-[11px] py-1.5 rounded-md bg-panel2 border border-line hover:bg-white/5">Test connection</button>
+      </div>
+      <div class="flex items-center gap-2 px-1 pt-3">
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-accent to-accent2 grid place-items-center text-[11px] font-semibold text-black">U</div>
+        <div class="text-[11px] leading-tight"><div class="text-ink">Umer</div><div class="text-muted">Owner</div></div>
+        <i data-lucide="log-out" class="w-3.5 h-3.5 text-muted ml-auto"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Topbar -->
+    <header class="h-14 shrink-0 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+      <i data-lucide="menu" class="w-4 h-4 text-muted lg:hidden"></i>
+      <span class="text-[13px] text-muted hidden sm:block">Dashboard</span>
+      <div class="ml-auto flex items-center gap-2">
+        <div class="hidden md:flex items-center gap-2 h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] text-muted w-[220px]">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>Search everything…
+          <span class="ml-auto text-[10px] px-1 rounded border border-line">⌘K</span>
+        </div>
+        <button class="h-8 px-2.5 rounded-lg bg-accent text-[12px] font-medium flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add</button>
+        <div class="w-8 h-8 rounded-lg bg-panel2 border border-line grid place-items-center relative">
+          <i data-lucide="bell" class="w-3.5 h-3.5 text-muted"></i>
+          <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-editing"></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard body -->
+    <div class="p-4 sm:p-6 space-y-5 overflow-x-hidden">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight">Good evening, Umer</h1>
+          <p class="text-[13px] text-muted mt-0.5">Tuesday, 1 December · 3 items need attention</p>
+        </div>
+        <div class="ml-auto flex gap-2">
+          <button class="h-8 px-3 rounded-lg bg-panel2 border border-line text-[12px]">This week</button>
+          <button class="h-8 px-3 rounded-lg bg-accent text-[12px] font-medium">Review</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+        <div class="rounded-xl2 border border-line bg-panel p-4">
+          <div class="flex items-center gap-2 text-[11px] text-muted mb-2"><i data-lucide="layers" class="w-3.5 h-3.5"></i>In pipeline</div>
+          <div class="text-2xl font-semibold">34</div>
+          <div class="text-[11px] text-muted mt-1"><span class="text-ready">+6</span> this week</div>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel p-4">
+          <div class="flex items-center gap-2 text-[11px] text-muted mb-2"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i>Due today</div>
+          <div class="text-2xl font-semibold">3</div>
+          <div class="text-[11px] text-muted mt-1">2 high priority</div>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel p-4">
+          <div class="flex items-center gap-2 text-[11px] text-muted mb-2"><i data-lucide="triangle-alert" class="w-3.5 h-3.5"></i>Overdue</div>
+          <div class="text-2xl font-semibold text-editing">2</div>
+          <div class="text-[11px] text-muted mt-1">oldest 4 days</div>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel p-4">
+          <div class="flex items-center gap-2 text-[11px] text-muted mb-2"><i data-lucide="send" class="w-3.5 h-3.5"></i>Published</div>
+          <div class="text-2xl font-semibold">9</div>
+          <div class="text-[11px] text-muted mt-1">this month</div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-4">
+        <!-- Needs attention -->
+        <div class="lg:col-span-2 rounded-xl2 border border-line bg-panel">
+          <div class="px-4 py-3 border-b border-line flex items-center">
+            <h2 class="text-[13px] font-medium">Needs attention</h2>
+            <button class="ml-auto text-[11px] text-muted hover:text-ink">View all</button>
+          </div>
+          <div class="divide-y divide-line">
+            <div class="px-4 py-3 flex items-center gap-3 hover:bg-white/[0.02]">
+              <div class="thumb w-10 h-14 rounded-md shrink-0 grid place-items-center"><i data-lucide="play" class="w-3 h-3 text-white/60"></i></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[13px] truncate">Snowflake Cortex: AI SQL that just works</div>
+                <div class="text-[11px] text-muted mt-0.5">Editing · no activity for 9 days</div>
+              </div>
+              <span class="text-[10px] px-2 py-1 rounded-full bg-editing/15 text-editing border border-editing/30 shrink-0">Overdue 2d</span>
+            </div>
+            <div class="px-4 py-3 flex items-center gap-3 hover:bg-white/[0.02]">
+              <div class="thumb-2 w-10 h-14 rounded-md shrink-0 grid place-items-center"><i data-lucide="play" class="w-3 h-3 text-white/60"></i></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[13px] truncate">I built my whole workflow in one weekend</div>
+                <div class="text-[11px] text-muted mt-0.5">Ready · not uploaded to YouTube</div>
+              </div>
+              <span class="text-[10px] px-2 py-1 rounded-full bg-priority/15 text-accent2 border border-accent/30 shrink-0">High</span>
+            </div>
+            <div class="px-4 py-3 flex items-center gap-3 hover:bg-white/[0.02]">
+              <div class="thumb-3 w-10 h-14 rounded-md shrink-0 grid place-items-center"><i data-lucide="play" class="w-3 h-3 text-white/60"></i></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[13px] truncate">3 hooks that doubled my retention</div>
+                <div class="text-[11px] text-muted mt-0.5">Idea · urgent since yesterday</div>
+              </div>
+              <span class="text-[10px] px-2 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">Urgent</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage strip -->
+        <div class="rounded-xl2 border border-line bg-panel p-4">
+          <h2 class="text-[13px] font-medium mb-3">By stage</h2>
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Idea</span><span>18</span></div>
+              <div class="h-1.5 rounded-full bg-white/5"><div class="h-full rounded-full bg-idea" style="width:72%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Recorded</span><span>6</span></div>
+              <div class="h-1.5 rounded-full bg-white/5"><div class="h-full rounded-full bg-recorded" style="width:30%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Editing</span><span>5</span></div>
+              <div class="h-1.5 rounded-full bg-white/5"><div class="h-full rounded-full bg-editing" style="width:25%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Ready</span><span>3</span></div>
+              <div class="h-1.5 rounded-full bg-white/5"><div class="h-full rounded-full bg-ready" style="width:15%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Published</span><span>2</span></div>
+              <div class="h-1.5 rounded-full bg-white/5"><div class="h-full rounded-full bg-published" style="width:10%"></div></div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-line">
+            <div class="text-[11px] text-muted mb-1.5">AI digest</div>
+            <p class="text-[12px] leading-relaxed text-ink/80">3 cards have sat in <span class="text-editing">Editing</span> for over a week. Your best performing content so far uses <span class="text-accent2">talking-head + demo</span>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════
+     Reusable shell generator: we duplicate a compact shell for each view
+     ═══════════════════════════════════════════════════════════ -->
+
+<!-- 3 · LIBRARY -->
+<section id="view-library" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+    <span class="text-[13px] text-muted">Library</span>
+    <span class="text-[13px]">128 items</span>
+    <div class="ml-auto flex gap-2">
+      <div class="hidden md:flex items-center gap-2 h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] text-muted w-[240px]">
+        <i data-lucide="search" class="w-3.5 h-3.5"></i>Search title, caption, tags…
+      </div>
+      <button class="h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>Filters</button>
+      <button class="h-8 px-2.5 rounded-lg bg-accent text-[12px] font-medium flex items-center gap-1.5"><i data-lucide="link" class="w-3.5 h-3.5"></i>Add URL</button>
+    </div>
+  </header>
+
+  <div class="px-4 sm:px-6 py-3 border-b border-line flex flex-wrap items-center gap-2">
+    <span class="text-[11px] text-muted mr-1">Stage</span>
+    <button class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-ink">All</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted hover:text-ink">Idea 18</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted hover:text-ink">Recorded 6</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted hover:text-ink">Editing 5</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted hover:text-ink">Ready 3</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted hover:text-ink">Published 9</button>
+    <div class="h-4 w-px bg-line mx-1"></div>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted flex items-center gap-1">Priority <i data-lucide="chevron-down" class="w-3 h-3"></i></button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted flex items-center gap-1">Platform <i data-lucide="chevron-down" class="w-3 h-3"></i></button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted flex items-center gap-1">Tag <i data-lucide="chevron-down" class="w-3 h-3"></i></button>
+    <div class="ml-auto flex items-center gap-1 text-muted">
+      <button class="w-7 h-7 rounded-md bg-white/5 grid place-items-center"><i data-lucide="layout-grid" class="w-3.5 h-3.5 text-ink"></i></button>
+      <button class="w-7 h-7 rounded-md grid place-items-center hover:bg-white/5"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+    </div>
+  </div>
+
+  <div class="p-4 sm:p-6 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+    <!-- card -->
+    <article class="group rounded-xl2 border border-line bg-panel overflow-hidden hover:border-white/20 transition">
+      <div class="thumb aspect-[4/5] relative grid place-items-center">
+        <i data-lucide="play" class="w-7 h-7 text-white/50"></i>
+        <span class="absolute top-2 left-2 text-[10px] px-1.5 py-0.5 rounded bg-black/60 backdrop-blur flex items-center gap-1"><i data-lucide="instagram" class="w-2.5 h-2.5"></i>IG</span>
+        <span class="absolute top-2 right-2 w-4 h-4 rounded-full bg-black/60 grid place-items-center"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span></span>
+        <span class="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-black/70">0:42</span>
+      </div>
+      <div class="p-3">
+        <h3 class="text-[12.5px] font-medium leading-snug line-clamp-2">Snowflake Cortex: AI SQL that just works</h3>
+        <div class="text-[11px] text-muted mt-1">@datawithbaraa</div>
+        <div class="flex items-center gap-1.5 mt-2.5">
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-idea/15 text-idea border border-idea/25">Idea</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-editing/15 text-editing border border-editing/25">High</span>
+          <span class="ml-auto flex gap-1">
+            <span class="w-4 h-4 rounded-sm bg-white/5 border border-line grid place-items-center"><i data-lucide="instagram" class="w-2 h-2 text-muted"></i></span>
+            <span class="w-4 h-4 rounded-sm bg-white/5 border border-line grid place-items-center"><i data-lucide="youtube" class="w-2 h-2 text-muted"></i></span>
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <article class="rounded-xl2 border border-line bg-panel overflow-hidden">
+      <div class="thumb-2 aspect-[4/5] relative grid place-items-center">
+        <i data-lucide="play" class="w-7 h-7 text-white/50"></i>
+        <span class="absolute top-2 left-2 text-[10px] px-1.5 py-0.5 rounded bg-black/60 backdrop-blur flex items-center gap-1"><i data-lucide="youtube" class="w-2.5 h-2.5"></i>YT</span>
+        <span class="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-black/70">12:04</span>
+      </div>
+      <div class="p-3">
+        <h3 class="text-[12.5px] font-medium leading-snug line-clamp-2">I built my whole workflow in one weekend</h3>
+        <div class="text-[11px] text-muted mt-1">@aliabdaal</div>
+        <div class="flex items-center gap-1.5 mt-2.5">
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-ready/15 text-ready border border-ready/25">Ready</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-accent/15 text-accent2 border border-accent/25">Medium</span>
+          <span class="ml-auto flex gap-1">
+            <span class="w-4 h-4 rounded-sm bg-ready/20 border border-ready/40 grid place-items-center"><i data-lucide="instagram" class="w-2 h-2 text-ready"></i></span>
+            <span class="w-4 h-4 rounded-sm bg-white/5 border border-line grid place-items-center"><i data-lucide="youtube" class="w-2 h-2 text-muted"></i></span>
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <article class="rounded-xl2 border border-line bg-panel overflow-hidden">
+      <div class="thumb-3 aspect-[4/5] relative grid place-items-center">
+        <i data-lucide="play" class="w-7 h-7 text-white/50"></i>
+        <span class="absolute top-2 left-2 text-[10px] px-1.5 py-0.5 rounded bg-black/60 backdrop-blur flex items-center gap-1"><i data-lucide="instagram" class="w-2.5 h-2.5"></i>IG</span>
+      </div>
+      <div class="p-3">
+        <h3 class="text-[12.5px] font-medium leading-snug line-clamp-2">3 hooks that doubled my retention</h3>
+        <div class="text-[11px] text-muted mt-1">@contentlab</div>
+        <div class="flex items-center gap-1.5 mt-2.5">
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-editing/15 text-editing border border-editing/25">Editing</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/25">Urgent</span>
+          <span class="ml-auto flex gap-1">
+            <span class="w-4 h-4 rounded-sm bg-white/5 border border-line grid place-items-center"><i data-lucide="instagram" class="w-2 h-2 text-muted"></i></span>
+            <span class="w-4 h-4 rounded-sm bg-white/5 border border-line grid place-items-center"><i data-lucide="youtube" class="w-2 h-2 text-muted"></i></span>
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <article class="rounded-xl2 border border-line bg-panel overflow-hidden">
+      <div class="thumb-4 aspect-[4/5] relative grid place-items-center">
+        <i data-lucide="play" class="w-7 h-7 text-white/50"></i>
+        <span class="absolute top-2 left-2 text-[10px] px-1.5 py-0.5 rounded bg-black/60 backdrop-blur flex items-center gap-1"><i data-lucide="twitter" class="w-2.5 h-2.5"></i>X</span>
+      </div>
+      <div class="p-3">
+        <h3 class="text-[12.5px] font-medium leading-snug line-clamp-2">The pricing page teardown nobody asked for</h3>
+        <div class="text-[11px] text-muted mt-1">@levelsio</div>
+        <div class="flex items-center gap-1.5 mt-2.5">
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-published/15 text-published border border-published/25">Published</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-accent/15 text-accent2 border border-accent/25">Low</span>
+          <span class="ml-auto flex gap-1">
+            <span class="w-4 h-4 rounded-sm bg-published/20 border border-published/40 grid place-items-center"><i data-lucide="instagram" class="w-2 h-2 text-published"></i></span>
+            <span class="w-4 h-4 rounded-sm bg-published/20 border border-published/40 grid place-items-center"><i data-lucide="youtube" class="w-2 h-2 text-published"></i></span>
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <article class="rounded-xl2 border border-line bg-panel overflow-hidden">
+      <div class="thumb-5 aspect-[4/5] relative grid place-items-center">
+        <i data-lucide="play" class="w-7 h-7 text-white/50"></i>
+        <span class="absolute top-2 left-2 text-[10px] px-1.5 py-0.5 rounded bg-black/60 backdrop-blur flex items-center gap-1"><i data-lucide="instagram" class="w-2.5 h-2.5"></i>IG</span>
+        <span class="absolute top-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-black/70 flex items-center gap-1"><i data-lucide="copy-check" class="w-2.5 h-2.5"></i>Dup</span>
+      </div>
+      <div class="p-3">
+        <h3 class="text-[12.5px] font-medium leading-snug line-clamp-2">Why your first 3 seconds decide everything</h3>
+        <div class="text-[11px] text-muted mt-1">@hooklab</div>
+        <div class="flex items-center gap-1.5 mt-2.5">
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-recorded/15 text-recorded border border-recorded/25">Recorded</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-ready/15 text-ready border border-ready/25">Low</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="rounded-xl2 border border-dashed border-line bg-transparent aspect-[4/5] grid place-items-center text-muted hover:border-accent/40 hover:text-ink cursor-pointer">
+      <div class="text-center">
+        <i data-lucide="plus" class="w-6 h-6 mx-auto mb-2"></i>
+        <div class="text-[12px]">Paste a URL</div>
+        <div class="text-[10px] text-muted mt-0.5">IG · YT · X</div>
+      </div>
+    </article>
+  </div>
+</div>
+</section>
+
+<!-- 4 · DETAIL -->
+<section id="view-detail" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+    <i data-lucide="arrow-left" class="w-4 h-4 text-muted"></i>
+    <span class="text-[13px] text-muted">Library /</span><span class="text-[13px]">Snowflake Cortex</span>
+    <div class="ml-auto flex gap-2">
+      <button class="h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] flex items-center gap-1.5"><i data-lucide="external-link" class="w-3.5 h-3.5"></i>Original</button>
+      <button class="h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] flex items-center gap-1.5"><i data-lucide="archive" class="w-3.5 h-3.5"></i>Archive</button>
+      <button class="h-8 px-2.5 rounded-lg bg-accent text-[12px] font-medium">Save</button>
+    </div>
+  </header>
+
+  <div class="grid lg:grid-cols-[340px_1fr] gap-0">
+    <!-- left -->
+    <div class="p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-line space-y-4">
+      <div class="thumb aspect-[4/5] rounded-xl2 border border-line grid place-items-center relative">
+        <i data-lucide="play" class="w-9 h-9 text-white/60"></i>
+        <span class="absolute bottom-2 right-2 text-[10px] px-1.5 py-0.5 rounded bg-black/70">0:42</span>
+      </div>
+
+      <div>
+        <label class="text-[11px] text-muted">Stage</label>
+        <div class="mt-1.5 grid grid-cols-2 gap-1.5">
+          <button class="h-8 rounded-lg bg-white/10 border border-white/15 text-[11px]">Idea</button>
+          <button class="h-8 rounded-lg bg-panel2 border border-line text-[11px] text-muted">Recorded</button>
+          <button class="h-8 rounded-lg bg-panel2 border border-line text-[11px] text-muted">Editing</button>
+          <button class="h-8 rounded-lg bg-panel2 border border-line text-[11px] text-muted">Ready</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] text-muted">Priority</label>
+        <div class="mt-1.5 flex gap-1.5">
+          <button class="flex-1 h-8 rounded-lg bg-panel2 border border-line text-[11px] text-muted">Low</button>
+          <button class="flex-1 h-8 rounded-lg bg-panel2 border border-line text-[11px] text-muted">Med</button>
+          <button class="flex-1 h-8 rounded-lg bg-editing/15 border border-editing/40 text-[11px] text-editing">High</button>
+          <button class="flex-1 h-8 rounded-lg bg-panel2 border border-line text-[11px] text-muted">Urgent</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="text-[11px] text-muted">Due</label>
+          <div class="mt-1.5 h-8 rounded-lg bg-panel2 border border-line grid place-items-center text-[11px] text-editing">Thu, 4 Dec</div></div>
+        <div><label class="text-[11px] text-muted">Scheduled</label>
+          <div class="mt-1.5 h-8 rounded-lg bg-panel2 border border-line grid place-items-center text-[11px] text-muted">—</div></div>
+      </div>
+
+      <div>
+        <label class="text-[11px] text-muted">Publish targets</label>
+        <div class="mt-1.5 space-y-1.5">
+          <div class="flex items-center gap-2 rounded-lg bg-panel2 border border-line px-2.5 py-2">
+            <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+            <div class="text-[11px] leading-tight"><div>@umer.ai</div><div class="text-muted text-[10px]">Not uploaded</div></div>
+            <button class="ml-auto text-[10px] px-2 py-1 rounded bg-white/5 border border-line">Mark posted</button>
+          </div>
+          <div class="flex items-center gap-2 rounded-lg bg-ready/[0.07] border border-ready/30 px-2.5 py-2">
+            <i data-lucide="youtube" class="w-3.5 h-3.5 text-ready"></i>
+            <div class="text-[11px] leading-tight"><div>Umer Tech</div><div class="text-ready text-[10px]">Published 28 Nov</div></div>
+            <i data-lucide="check" class="w-3.5 h-3.5 text-ready ml-auto"></i>
+          </div>
+          <button class="w-full text-[10px] py-1.5 rounded-lg border border-dashed border-line text-muted">+ add destination</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- right -->
+    <div class="p-4 sm:p-5 space-y-5">
+      <div>
+        <div class="flex items-center gap-2 text-[11px] text-muted mb-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-black/40 border border-line flex items-center gap-1"><i data-lucide="instagram" class="w-2.5 h-2.5"></i>Instagram</span>
+          <span>@datawithbaraa</span><span>·</span><span>12 Nov 2026</span>
+          <span class="ml-auto flex items-center gap-1 text-accent2"><i data-lucide="sparkles" class="w-3 h-3"></i>AI enriched</span>
+        </div>
+        <h1 class="text-lg font-semibold tracking-tight">Snowflake Cortex: AI SQL that just works</h1>
+        <p class="text-[12px] text-muted mt-1">Why I saved this: <span class="text-ink/80">good format for a 40s demo — screen recording + voiceover, no face.</span></p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="rounded-xl2 border border-line bg-panel2/50 p-3">
+          <div class="text-[10px] uppercase tracking-wide text-muted mb-1">Hook</div>
+          <p class="text-[12.5px]">"Stop writing SQL by hand."</p>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel2/50 p-3">
+          <div class="text-[10px] uppercase tracking-wide text-muted mb-1">Format</div>
+          <p class="text-[12.5px]">Screen demo · 40s · fast cuts</p>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel2/50 p-3 sm:col-span-2">
+          <div class="text-[10px] uppercase tracking-wide text-muted mb-1">Summary</div>
+          <p class="text-[12.5px] leading-relaxed">The reel shows natural-language to SQL generation inside Snowflake, then runs the query live. Retention comes from revealing the result at second 8, not from the setup.</p>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel2/50 p-3">
+          <div class="text-[10px] uppercase tracking-wide text-muted mb-1">Concept</div>
+          <p class="text-[12.5px]">"AI writes the query, you check the output."</p>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel2/50 p-3">
+          <div class="text-[10px] uppercase tracking-wide text-muted mb-1">Your adaptation</div>
+          <p class="text-[12.5px]">Same structure with Claude + Postgres, 35s.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="text-[11px] text-muted">Tags</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 border border-line">ai</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 border border-line">sql</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 border border-line">demo</span>
+          <button class="text-[10px] px-1.5 py-0.5 rounded-full border border-dashed border-line text-muted">+ tag</button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-3">
+        <div class="rounded-xl2 border border-line">
+          <div class="px-3 py-2 border-b border-line flex items-center text-[12px] font-medium">Music <span class="ml-auto text-[10px] text-muted">1</span></div>
+          <div class="p-3 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-md bg-gradient-to-br from-accent/40 to-transparent border border-line"></div>
+            <div class="text-[11px] leading-tight"><div>Neon Drift</div><div class="text-muted text-[10px]">Lo-Fi · used in intro</div></div>
+          </div>
+        </div>
+        <div class="rounded-xl2 border border-line">
+          <div class="px-3 py-2 border-b border-line flex items-center text-[12px] font-medium">Linked notes <span class="ml-auto text-[10px] text-muted">2</span></div>
+          <div class="p-3 space-y-2">
+            <div class="text-[11px] flex items-center gap-1.5"><i data-lucide="notebook-pen" class="w-3 h-3 text-muted"></i>Reveal at second 8, not earlier</div>
+            <div class="text-[11px] flex items-center gap-1.5"><i data-lucide="notebook-pen" class="w-3 h-3 text-muted"></i>Screen recording checklist</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl2 border border-line">
+        <div class="px-3 py-2 border-b border-line text-[12px] font-medium">History</div>
+        <div class="p-3 space-y-2.5">
+          <div class="flex gap-2.5 text-[11px]"><span class="w-1.5 h-1.5 rounded-full bg-accent mt-1.5 shrink-0"></span><div class="text-muted"><span class="text-ink">High priority</span> · via Telegram · 12 Nov</div></div>
+          <div class="flex gap-2.5 text-[11px]"><span class="w-1.5 h-1.5 rounded-full bg-recorded mt-1.5 shrink-0"></span><div class="text-muted"><span class="text-ink">→ Recorded</span> · you · 14 Nov</div></div>
+          <div class="flex gap-2.5 text-[11px]"><span class="w-1.5 h-1.5 rounded-full bg-editing mt-1.5 shrink-0"></span><div class="text-muted"><span class="text-ink">→ Editing</span> · via Telegram "I shot this" · 21 Nov</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 5 · PIPELINE -->
+<section id="view-pipeline" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+    <span class="text-[13px]">Pipeline</span>
+    <div class="ml-auto flex gap-2">
+      <button class="hidden sm:flex h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] items-center gap-1.5"><i data-lucide="filter" class="w-3.5 h-3.5"></i>Filter</button>
+      <button class="h-8 px-2.5 rounded-lg bg-accent text-[12px] font-medium flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>New</button>
+    </div>
+  </header>
+
+  <div class="p-3 sm:p-4 overflow-x-auto">
+    <div class="grid grid-cols-5 gap-3 min-w-[980px]">
+
+      <!-- column -->
+      <div class="rounded-xl2 border border-line bg-panel2/30">
+        <div class="px-3 py-2.5 flex items-center gap-2 border-b border-line">
+          <span class="w-1.5 h-1.5 rounded-full bg-idea"></span>
+          <span class="text-[11px] font-medium">Idea</span>
+          <span class="text-[10px] text-muted">18</span>
+          <i data-lucide="plus" class="w-3 h-3 text-muted ml-auto"></i>
+        </div>
+        <div class="p-2 space-y-2">
+          <div class="rounded-lg border border-line bg-panel p-2.5 cursor-grab">
+            <div class="flex gap-2">
+              <div class="thumb w-9 h-12 rounded shrink-0 grid place-items-center"><i data-lucide="play" class="w-2.5 h-2.5 text-white/50"></i></div>
+              <div class="min-w-0">
+                <div class="text-[11.5px] leading-snug line-clamp-2">Pricing psychology in 30 seconds</div>
+                <div class="text-[10px] text-muted mt-1">@levelsio</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 mt-2">
+              <span class="text-[9px] px-1 py-0.5 rounded bg-red-500/15 text-red-400">Urgent</span>
+              <span class="ml-auto text-[9px] text-muted flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-ready/60"></span>IG</span>
+            </div>
+          </div>
+          <div class="rounded-lg border border-line bg-panel p-2.5">
+            <div class="flex gap-2">
+              <div class="thumb-2 w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">The 3-tool stack I actually use</div><div class="text-[10px] text-muted mt-1">@aliabdaal</div></div>
+            </div>
+            <div class="mt-2"><span class="text-[9px] px-1 py-0.5 rounded bg-accent/15 text-accent2">Medium</span></div>
+          </div>
+          <div class="rounded-lg border border-line bg-panel p-2.5">
+            <div class="flex gap-2">
+              <div class="thumb-4 w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">Why nobody reads your docs</div><div class="text-[10px] text-muted mt-1">@kentcdodds</div></div>
+            </div>
+            <div class="mt-2"><span class="text-[9px] px-1 py-0.5 rounded bg-ready/15 text-ready">Low</span></div>
+          </div>
+          <button class="w-full text-[10px] py-1.5 rounded-lg border border-dashed border-line text-muted">+ add card</button>
+        </div>
+      </div>
+
+      <div class="rounded-xl2 border border-line bg-panel2/30">
+        <div class="px-3 py-2.5 flex items-center gap-2 border-b border-line">
+          <span class="w-1.5 h-1.5 rounded-full bg-recorded"></span>
+          <span class="text-[11px] font-medium">Recorded</span><span class="text-[10px] text-muted">6</span>
+          <i data-lucide="plus" class="w-3 h-3 text-muted ml-auto"></i>
+        </div>
+        <div class="p-2 space-y-2">
+          <div class="rounded-lg border border-accent/40 bg-panel p-2.5 ring-1 ring-accent/30 shadow-lg shadow-accent/10">
+            <div class="flex gap-2">
+              <div class="thumb-5 w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">Hooks that doubled retention</div><div class="text-[10px] text-muted mt-1">@hooklab</div></div>
+            </div>
+            <div class="mt-2 flex items-center gap-1"><span class="text-[9px] px-1 py-0.5 rounded bg-editing/15 text-editing">High</span><span class="ml-auto text-[9px] text-muted">3d</span></div>
+          </div>
+          <div class="rounded-lg border border-line bg-panel p-2.5">
+            <div class="flex gap-2">
+              <div class="thumb-3 w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">Ship faster with AI review</div><div class="text-[10px] text-muted mt-1">@simonw</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl2 border border-line bg-panel2/30">
+        <div class="px-3 py-2.5 flex items-center gap-2 border-b border-line">
+          <span class="w-1.5 h-1.5 rounded-full bg-editing"></span>
+          <span class="text-[11px] font-medium">Editing</span><span class="text-[10px] text-muted">5</span>
+          <i data-lucide="plus" class="w-3 h-3 text-muted ml-auto"></i>
+        </div>
+        <div class="p-2 space-y-2">
+          <div class="rounded-lg border border-line bg-panel p-2.5">
+            <div class="flex gap-2">
+              <div class="thumb w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">Snowflake Cortex: AI SQL</div><div class="text-[10px] text-muted mt-1">@datawithbaraa</div></div>
+            </div>
+            <div class="mt-2 flex items-center gap-1"><span class="text-[9px] px-1 py-0.5 rounded bg-editing/15 text-editing">High</span><span class="ml-auto text-[9px] text-red-400">overdue 2d</span></div>
+          </div>
+          <div class="rounded-lg border border-line bg-panel p-2.5">
+            <div class="flex gap-2">
+              <div class="thumb-2 w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">Design systems are overrated</div><div class="text-[10px] text-muted mt-1">@adamwathan</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl2 border border-line bg-panel2/30">
+        <div class="px-3 py-2.5 flex items-center gap-2 border-b border-line">
+          <span class="w-1.5 h-1.5 rounded-full bg-ready"></span>
+          <span class="text-[11px] font-medium">Ready</span><span class="text-[10px] text-muted">3</span>
+          <i data-lucide="plus" class="w-3 h-3 text-muted ml-auto"></i>
+        </div>
+        <div class="p-2 space-y-2">
+          <div class="rounded-lg border border-line bg-panel p-2.5">
+            <div class="flex gap-2">
+              <div class="thumb-2 w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">My workflow in one weekend</div><div class="text-[10px] text-muted mt-1">@aliabdaal</div></div>
+            </div>
+            <div class="mt-2 flex items-center gap-1">
+              <span class="text-[9px] px-1 py-0.5 rounded bg-ready/15 text-ready">IG ✓</span>
+              <span class="text-[9px] px-1 py-0.5 rounded bg-white/5 text-muted">YT —</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-xl2 border border-line bg-panel2/30">
+        <div class="px-3 py-2.5 flex items-center gap-2 border-b border-line">
+          <span class="w-1.5 h-1.5 rounded-full bg-published"></span>
+          <span class="text-[11px] font-medium">Published</span><span class="text-[10px] text-muted">9</span>
+          <i data-lucide="plus" class="w-3 h-3 text-muted ml-auto"></i>
+        </div>
+        <div class="p-2 space-y-2">
+          <div class="rounded-lg border border-line bg-panel p-2.5 opacity-80">
+            <div class="flex gap-2">
+              <div class="thumb-4 w-9 h-12 rounded shrink-0"></div>
+              <div class="min-w-0"><div class="text-[11.5px] leading-snug line-clamp-2">Pricing page teardown</div><div class="text-[10px] text-muted mt-1">@levelsio</div></div>
+            </div>
+            <div class="mt-2 flex items-center gap-1">
+              <span class="text-[9px] px-1 py-0.5 rounded bg-published/15 text-published">IG ✓</span>
+              <span class="text-[9px] px-1 py-0.5 rounded bg-published/15 text-published">YT ✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="px-4 pb-3 text-[10px] text-muted flex items-center gap-2"><i data-lucide="info" class="w-3 h-3"></i>Drag between columns to change stage. Keyboard: focus a card, ←/→ then Enter.</div>
+</div>
+</section>
+
+<!-- 6 · CALENDAR -->
+<section id="view-calendar" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+    <div class="flex items-center gap-1">
+      <button class="w-7 h-7 rounded-md bg-panel2 border border-line grid place-items-center"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+      <button class="w-7 h-7 rounded-md bg-panel2 border border-line grid place-items-center"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+    </div>
+    <span class="text-[13px] font-medium">December 2026</span>
+    <button class="h-7 px-2 rounded-md bg-panel2 border border-line text-[11px] text-muted">Today</button>
+    <div class="ml-auto flex rounded-lg border border-line overflow-hidden text-[11px]">
+      <button class="px-2.5 py-1 bg-white/10">Month</button>
+      <button class="px-2.5 py-1 text-muted">Week</button>
+      <button class="px-2.5 py-1 text-muted">Day</button>
+    </div>
+  </header>
+
+  <div class="px-4 sm:px-6 py-3 flex flex-wrap gap-3 text-[10px] text-muted border-b border-line">
+    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-idea"></span>Due</span>
+    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-recorded"></span>Scheduled</span>
+    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-published"></span>Published</span>
+    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Urgent</span>
+    <span class="ml-auto flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-accent2"></i>Drag a chip to reschedule</span>
+  </div>
+
+  <div class="p-3 sm:p-4">
+    <div class="grid grid-cols-7 gap-px bg-line rounded-lg overflow-hidden border border-line">
+      <div class="bg-panel px-2 py-1.5 text-[10px] text-muted">Mon</div>
+      <div class="bg-panel px-2 py-1.5 text-[10px] text-muted">Tue</div>
+      <div class="bg-panel px-2 py-1.5 text-[10px] text-muted">Wed</div>
+      <div class="bg-panel px-2 py-1.5 text-[10px] text-muted">Thu</div>
+      <div class="bg-panel px-2 py-1.5 text-[10px] text-muted">Fri</div>
+      <div class="bg-panel px-2 py-1.5 text-[10px] text-muted">Sat</div>
+      <div class="bg-panel px-2 py-1.5 text-[10px] text-muted">Sun</div>
+
+      <!-- week 1 -->
+      <div class="bg-panel min-h-[92px] p-1.5 text-[10px] text-muted/50">30</div>
+      <div class="bg-panel min-h-[92px] p-1.5">
+        <div class="text-[10px] mb-1 text-muted">1</div>
+        <div class="rounded bg-editing/15 border border-editing/30 text-editing px-1 py-0.5 mb-1 truncate">Snowflake Cortex</div>
+        <div class="rounded bg-recorded/15 border border-recorded/30 text-recorded px-1 py-0.5 truncate">Workflow weekend</div>
+      </div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">2</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5">
+        <div class="text-[10px] mb-1 text-muted">3</div>
+        <div class="rounded bg-idea/15 border border-idea/30 text-ink/80 px-1 py-0.5 truncate">3-tool stack</div>
+      </div>
+      <div class="bg-panel min-h-[92px] p-1.5">
+        <div class="text-[10px] mb-1 text-muted">4</div>
+        <div class="rounded bg-red-500/15 border border-red-500/30 text-red-400 px-1 py-0.5 truncate">Hooks (urgent)</div>
+      </div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">5</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">6</div></div>
+
+      <!-- week 2 -->
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">7</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5">
+        <div class="text-[10px] mb-1 text-muted">8</div>
+        <div class="rounded bg-published/15 border border-published/30 text-published px-1 py-0.5 truncate">Pricing teardown ✓</div>
+      </div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">9</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5">
+        <div class="text-[10px] mb-1 text-muted">10</div>
+        <div class="rounded bg-recorded/15 border border-recorded/30 text-recorded px-1 py-0.5 truncate">Design systems</div>
+      </div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">11</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">12</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">13</div></div>
+
+      <!-- week 3 -->
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">14</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">15</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5">
+        <div class="text-[10px] mb-1 text-muted">16</div>
+        <div class="rounded bg-idea/15 border border-idea/30 text-ink/80 px-1 py-0.5 truncate">Docs nobody reads</div>
+      </div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">17</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">18</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">19</div></div>
+      <div class="bg-panel min-h-[92px] p-1.5"><div class="text-[10px] mb-1 text-muted">20</div></div>
+    </div>
+
+    <div class="mt-4 grid sm:grid-cols-3 gap-3">
+      <div class="rounded-xl2 border border-line bg-panel p-3">
+        <div class="text-[11px] text-muted mb-2">Today</div>
+        <div class="text-[12px] flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-editing"></span>Snowflake Cortex · Editing</div>
+        <div class="text-[12px] flex items-center gap-1.5 mt-1.5"><span class="w-1.5 h-1.5 rounded-full bg-recorded"></span>Workflow weekend · Ready</div>
+      </div>
+      <div class="rounded-xl2 border border-line bg-panel p-3">
+        <div class="text-[11px] text-muted mb-2">Overdue</div>
+        <div class="text-[12px] text-red-400 flex items-center gap-1.5"><i data-lucide="triangle-alert" class="w-3 h-3"></i>2 items</div>
+        <button class="text-[11px] text-muted mt-1.5">Reschedule all</button>
+      </div>
+      <div class="rounded-xl2 border border-line bg-panel p-3">
+        <div class="text-[11px] text-muted mb-2">Unscheduled ideas</div>
+        <div class="text-[12px]">18 items</div>
+        <button class="text-[11px] text-accent2 mt-1.5">Plan this week →</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 7 · MUSIC -->
+<section id="view-music" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+    <span class="text-[13px]">Music</span><span class="text-[11px] text-muted">42 tracks</span>
+    <div class="ml-auto flex gap-2">
+      <div class="hidden md:flex items-center gap-2 h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] text-muted w-[200px]"><i data-lucide="search" class="w-3.5 h-3.5"></i>Search tracks…</div>
+      <button class="h-8 px-2.5 rounded-lg bg-accent text-[12px] font-medium flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add track</button>
+    </div>
+  </header>
+  <div class="px-4 sm:px-6 py-3 border-b border-line flex flex-wrap gap-1.5 items-center">
+    <button class="text-[11px] px-2.5 py-1 rounded-full bg-white/10">All</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted">Lo-Fi</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted">Cinematic</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted">Energetic</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted">Emotional</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted">Trending</button>
+    <button class="text-[11px] px-2.5 py-1 rounded-full border border-line text-muted flex items-center gap-1"><i data-lucide="star" class="w-3 h-3"></i>Favorites</button>
+  </div>
+  <div class="p-4 sm:p-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="rounded-xl2 border border-line bg-panel2/40 p-3 flex gap-3 hover:border-white/20">
+      <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-accent/50 to-accent2/10 border border-line shrink-0 grid place-items-center"><i data-lucide="music" class="w-5 h-5 text-white/60"></i></div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5"><span class="text-[12.5px] font-medium truncate">Neon Drift</span><i data-lucide="star" class="w-3 h-3 text-editing fill-editing shrink-0"></i></div>
+        <div class="text-[11px] text-muted">Kisnou · <span class="text-accent2">Lo-Fi</span></div>
+        <div class="text-[10.5px] text-muted mt-1.5 line-clamp-2">Great under screen recordings. Keep volume at 12%.</div>
+        <div class="text-[10px] text-muted mt-1.5">Used in 2 items</div>
+      </div>
+    </div>
+    <div class="rounded-xl2 border border-line bg-panel2/40 p-3 flex gap-3">
+      <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-ready/40 to-transparent border border-line shrink-0 grid place-items-center"><i data-lucide="music" class="w-5 h-5 text-white/60"></i></div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[12.5px] font-medium truncate">Sunset Protocol</div>
+        <div class="text-[11px] text-muted">Aether · <span class="text-accent2">Cinematic</span></div>
+        <div class="text-[10.5px] text-muted mt-1.5 line-clamp-2">For slow reveals and montage endings.</div>
+        <div class="text-[10px] text-muted mt-1.5">Used in 1 item</div>
+      </div>
+    </div>
+    <div class="rounded-xl2 border border-line bg-panel2/40 p-3 flex gap-3">
+      <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-editing/40 to-transparent border border-line shrink-0 grid place-items-center"><i data-lucide="music" class="w-5 h-5 text-white/60"></i></div>
+      <div class="min-w-0 flex-1">
+        <div class="text-[12.5px] font-medium truncate">Hard Reset</div>
+        <div class="text-[11px] text-muted">VLTN · <span class="text-accent2">Energetic</span></div>
+        <div class="text-[10.5px] text-muted mt-1.5 line-clamp-2">Trending audio, 14k reels. Use within a month.</div>
+        <div class="text-[10px] text-muted mt-1.5">Not used yet</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 8 · CREATORS -->
+<section id="view-creators" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+    <span class="text-[13px]">Creators</span><span class="text-[11px] text-muted">24 saved</span>
+    <div class="ml-auto flex gap-2">
+      <div class="hidden md:flex items-center gap-2 h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] text-muted w-[200px]"><i data-lucide="search" class="w-3.5 h-3.5"></i>Search creators…</div>
+      <button class="h-8 px-2.5 rounded-lg bg-accent text-[12px] font-medium flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add creator</button>
+    </div>
+  </header>
+  <div class="px-4 sm:px-6 pt-3 border-b border-line flex gap-1 text-[12px]">
+    <button class="px-3 py-1.5 border-b-2 border-accent text-ink">All</button>
+    <button class="px-3 py-1.5 border-b-2 border-transparent text-muted">Instagram</button>
+    <button class="px-3 py-1.5 border-b-2 border-transparent text-muted">YouTube</button>
+    <button class="px-3 py-1.5 border-b-2 border-transparent text-muted">Twitter/X</button>
+  </div>
+  <div class="p-4 sm:p-6 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+    <div class="rounded-xl2 border border-line bg-panel2/40 p-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-accent/60 to-accent2/20 border border-line"></div>
+        <div class="min-w-0"><div class="text-[12.5px] font-medium truncate">Data with Baraa</div><div class="text-[10.5px] text-muted">Data engineering</div></div>
+      </div>
+      <p class="text-[10.5px] text-muted mt-2 line-clamp-2">Clean screen-recording format. Explains complex topics in 40s.</p>
+      <div class="flex items-center gap-1.5 mt-2.5">
+        <span class="w-5 h-5 rounded border border-line bg-white/5 grid place-items-center"><i data-lucide="instagram" class="w-3 h-3 text-muted"></i></span>
+        <span class="w-5 h-5 rounded border border-line bg-white/5 grid place-items-center"><i data-lucide="youtube" class="w-3 h-3 text-muted"></i></span>
+        <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-line">Data</span>
+      </div>
+    </div>
+    <div class="rounded-xl2 border border-line bg-panel2/40 p-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-editing/60 to-transparent border border-line"></div>
+        <div class="min-w-0"><div class="text-[12.5px] font-medium truncate">Ali Abdaal</div><div class="text-[10.5px] text-muted">Productivity</div></div>
+      </div>
+      <p class="text-[10.5px] text-muted mt-2 line-clamp-2">Talking head + b-roll. Strong story structure.</p>
+      <div class="flex items-center gap-1.5 mt-2.5">
+        <span class="w-5 h-5 rounded border border-line bg-white/5 grid place-items-center"><i data-lucide="youtube" class="w-3 h-3 text-muted"></i></span>
+        <span class="w-5 h-5 rounded border border-line bg-white/5 grid place-items-center"><i data-lucide="twitter" class="w-3 h-3 text-muted"></i></span>
+        <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-line">Productivity</span>
+      </div>
+    </div>
+    <div class="rounded-xl2 border border-line bg-panel2/40 p-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-ready/60 to-transparent border border-line"></div>
+        <div class="min-w-0"><div class="text-[12.5px] font-medium truncate">Hook Lab</div><div class="text-[10.5px] text-muted">Content strategy</div></div>
+      </div>
+      <p class="text-[10.5px] text-muted mt-2 line-clamp-2">Every reel is a hook teardown. Great for swipe files.</p>
+      <div class="flex items-center gap-1.5 mt-2.5">
+        <span class="w-5 h-5 rounded border border-line bg-white/5 grid place-items-center"><i data-lucide="instagram" class="w-3 h-3 text-muted"></i></span>
+        <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-line">Hooks</span>
+      </div>
+    </div>
+    <div class="rounded-xl2 border border-dashed border-line grid place-items-center min-h-[140px] text-muted hover:border-accent/40 hover:text-ink cursor-pointer text-[12px]">
+      <div class="text-center"><i data-lucide="plus" class="w-5 h-5 mx-auto mb-1.5"></i>Add creator</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 9 · NOTES -->
+<section id="view-notes" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px] grid lg:grid-cols-[300px_1fr]">
+  <div class="border-r border-line">
+    <header class="h-14 border-b border-line px-3 flex items-center gap-2">
+      <span class="text-[13px]">Notes</span>
+      <button class="ml-auto w-7 h-7 rounded-md bg-accent grid place-items-center"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+    </header>
+    <div class="p-2 space-y-1">
+      <div class="rounded-lg bg-white/5 p-2.5">
+        <div class="flex items-center gap-1.5"><i data-lucide="pin" class="w-3 h-3 text-accent2"></i><span class="text-[12px] font-medium truncate">Reveal at second 8</span></div>
+        <div class="text-[10.5px] text-muted mt-1 line-clamp-2">Hooks fail when the payoff comes late…</div>
+        <div class="text-[9.5px] text-muted mt-1.5">Technique · 2 linked</div>
+      </div>
+      <div class="rounded-lg p-2.5 hover:bg-white/5">
+        <div class="text-[12px] font-medium truncate">Screen recording checklist</div>
+        <div class="text-[10.5px] text-muted mt-1 line-clamp-2">Resolution, cursor size, zoom level…</div>
+        <div class="text-[9.5px] text-muted mt-1.5">Process · 3 linked</div>
+      </div>
+      <div class="rounded-lg p-2.5 hover:bg-white/5">
+        <div class="text-[12px] font-medium truncate">Lo-fi at 12% volume</div>
+        <div class="text-[10.5px] text-muted mt-1 line-clamp-2">Any louder and voice intelligibility drops…</div>
+        <div class="text-[9.5px] text-muted mt-1.5">Learning · 1 linked</div>
+      </div>
+      <div class="rounded-lg p-2.5 hover:bg-white/5">
+        <div class="text-[12px] font-medium truncate">Idea: 30-day build series</div>
+        <div class="text-[10.5px] text-muted mt-1 line-clamp-2">One tool per day, 40s each…</div>
+        <div class="text-[9.5px] text-muted mt-1.5">Idea · unlinked</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="min-w-0">
+    <header class="h-14 border-b border-line px-4 flex items-center gap-2">
+      <span class="text-[13px]">Reveal at second 8</span>
+      <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-line">Technique</span>
+      <div class="ml-auto flex gap-1.5">
+        <button class="h-7 px-2 rounded-md bg-panel2 border border-line text-[11px] flex items-center gap-1"><i data-lucide="paperclip" class="w-3 h-3"></i>Attach</button>
+        <button class="h-7 px-2 rounded-md bg-panel2 border border-line text-[11px] flex items-center gap-1"><i data-lucide="link" class="w-3 h-3"></i>Link item</button>
+      </div>
+    </header>
+    <div class="p-4 sm:p-6 space-y-4">
+      <div>
+        <div class="text-[10px] uppercase tracking-wide text-muted mb-1">Why this matters</div>
+        <p class="text-[13px] leading-relaxed">If the payoff lands after second 8, retention drops ~40% on the median reel. The first shot should be the result, not the setup.</p>
+      </div>
+      <div class="rounded-xl2 border border-line bg-panel2/40 p-3">
+        <div class="text-[10px] uppercase tracking-wide text-muted mb-1.5">Do</div>
+        <ul class="text-[12.5px] space-y-1 list-disc pl-4 text-ink/85">
+          <li>Open on the finished output</li>
+          <li>Cut the first 2 seconds of any screen recording</li>
+          <li>Keep the hook under 6 words</li>
+        </ul>
+      </div>
+      <div>
+        <div class="text-[10px] uppercase tracking-wide text-muted mb-1.5">Linked content</div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 border border-line flex items-center gap-1.5"><i data-lucide="film" class="w-3 h-3 text-muted"></i>Snowflake Cortex</span>
+          <span class="text-[11px] px-2 py-1 rounded-lg bg-white/5 border border-line flex items-center gap-1.5"><i data-lucide="film" class="w-3 h-3 text-muted"></i>Hooks that doubled retention</span>
+        </div>
+      </div>
+      <div>
+        <div class="text-[10px] uppercase tracking-wide text-muted mb-1.5">Attachments</div>
+        <div class="flex items-center gap-2 rounded-lg border border-line bg-panel2/40 p-2 w-fit">
+          <i data-lucide="image" class="w-3.5 h-3.5 text-muted"></i>
+          <span class="text-[11px]">retention-graph.png</span>
+          <span class="text-[10px] text-muted">214 KB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 10 · AI -->
+<section id="view-ai" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center gap-3">
+    <span class="text-[13px]">AI &amp; Models</span>
+    <div class="ml-auto flex gap-2">
+      <span class="text-[10.5px] text-muted flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-ready"></span>2 providers connected</span>
+      <button class="h-8 px-2.5 rounded-lg bg-panel2 border border-line text-[12px] flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Sync catalogue</button>
+    </div>
+  </header>
+
+  <div class="p-4 sm:p-6 space-y-6">
+    <div>
+      <h2 class="text-[13px] font-medium mb-2.5">Providers</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="rounded-xl2 border border-line bg-panel2/40 p-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-ready"></span>
+            <span class="text-[12.5px] font-medium">OpenRouter</span>
+            <span class="ml-auto"><span class="text-[10px] px-1.5 py-0.5 rounded bg-ready/15 text-ready border border-ready/30">Connected</span></span>
+          </div>
+          <div class="text-[10.5px] text-muted mt-2 flex items-center gap-1.5"><i data-lucide="key" class="w-3 h-3"></i>sk-or-v1-••••••••4f2a</div>
+          <div class="text-[10.5px] text-muted mt-1">142 models visible · checked 2 min ago · 380 ms</div>
+          <div class="flex gap-1.5 mt-3">
+            <button class="h-7 px-2 rounded-md bg-panel2 border border-line text-[11px]">Test</button>
+            <button class="h-7 px-2 rounded-md bg-panel2 border border-line text-[11px]">Rotate key</button>
+            <button class="h-7 px-2 rounded-md bg-panel2 border border-line text-[11px] text-muted ml-auto">Disable</button>
+          </div>
+        </div>
+        <div class="rounded-xl2 border border-line bg-panel2/40 p-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-editing"></span>
+            <span class="text-[12.5px] font-medium">DeepSeek</span>
+            <span class="ml-auto"><span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-muted border border-line">No key</span></span>
+          </div>
+          <div class="text-[10.5px] text-muted mt-2 flex items-center gap-1.5"><i data-lucide="key" class="w-3 h-3"></i>Not configured</div>
+          <div class="text-[10.5px] text-muted mt-1">Optional secondary provider</div>
+          <div class="flex gap-1.5 mt-3"><button class="h-7 px-2 rounded-md bg-accent text-[11px]">Add key</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-3">
+      <div class="rounded-xl2 border border-line bg-panel2/40 p-4">
+        <div class="text-[10px] uppercase tracking-wide text-muted mb-1.5">Default model</div>
+        <div class="h-9 rounded-lg bg-panel border border-line px-2.5 flex items-center text-[12px]">deepseek-chat-v3 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted ml-auto"></i></div>
+        <div class="text-[10px] text-muted mt-1.5">Free · 64k · tools</div>
+      </div>
+      <div class="rounded-xl2 border border-line bg-panel2/40 p-4">
+        <div class="text-[10px] uppercase tracking-wide text-muted mb-1.5">Capture / extraction</div>
+        <div class="h-9 rounded-lg bg-panel border border-line px-2.5 flex items-center text-[12px]">llama-3.3-70b:free <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted ml-auto"></i></div>
+        <div class="text-[10px] text-muted mt-1.5">Free · 128k</div>
+      </div>
+      <div class="rounded-xl2 border border-line bg-panel2/40 p-4">
+        <div class="text-[10px] uppercase tracking-wide text-muted mb-1.5">Chat agent</div>
+        <div class="h-9 rounded-lg bg-panel border border-line px-2.5 flex items-center text-[12px]">deepseek-chat-v3 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted ml-auto"></i></div>
+        <div class="text-[10px] text-muted mt-1.5">Free · tools + JSON</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center mb-2.5">
+        <h2 class="text-[13px] font-medium">Model catalogue</h2>
+        <div class="ml-auto flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 h-7 px-2 rounded-md bg-panel2 border border-line text-[11px] text-muted w-[170px]"><i data-lucide="search" class="w-3 h-3"></i>Filter models</div>
+          <span class="text-[10px] text-muted">last synced 2 min ago</span>
+        </div>
+      </div>
+      <div class="rounded-xl2 border border-line overflow-hidden">
+        <table class="w-full text-[11.5px]">
+          <thead class="bg-white/[0.03] text-muted text-[10px] uppercase tracking-wide">
+            <tr><th class="text-left px-3 py-2">Model</th><th class="text-left px-3 py-2 hidden sm:table-cell">Provider</th><th class="text-left px-3 py-2">Context</th><th class="text-left px-3 py-2">Price</th><th class="text-left px-3 py-2 hidden md:table-cell">Capabilities</th></tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr class="hover:bg-white/[0.02]"><td class="px-3 py-2">deepseek/deepseek-chat-v3 <span class="ml-1 text-[9px] px-1 rounded bg-accent/15 text-accent2">default</span></td><td class="px-3 py-2 hidden sm:table-cell text-muted">OpenRouter</td><td class="px-3 py-2">64k</td><td class="px-3 py-2 text-ready">Free</td><td class="px-3 py-2 hidden md:table-cell text-muted">tools · json</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="px-3 py-2">meta-llama/llama-3.3-70b-instruct:free</td><td class="px-3 py-2 hidden sm:table-cell text-muted">OpenRouter</td><td class="px-3 py-2">128k</td><td class="px-3 py-2 text-ready">Free</td><td class="px-3 py-2 hidden md:table-cell text-muted">json</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="px-3 py-2">google/gemini-2.0-flash-exp:free</td><td class="px-3 py-2 hidden sm:table-cell text-muted">OpenRouter</td><td class="px-3 py-2">1M</td><td class="px-3 py-2 text-ready">Free</td><td class="px-3 py-2 hidden md:table-cell text-muted">vision · tools</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="px-3 py-2">openai/gpt-4o-mini</td><td class="px-3 py-2 hidden sm:table-cell text-muted">OpenRouter</td><td class="px-3 py-2">128k</td><td class="px-3 py-2 text-muted">$0.15 / $0.60</td><td class="px-3 py-2 hidden md:table-cell text-muted">vision · tools</td></tr>
+            <tr class="hover:bg-white/[0.02]"><td class="px-3 py-2">deepseek-chat</td><td class="px-3 py-2 hidden sm:table-cell text-muted">DeepSeek</td><td class="px-3 py-2">64k</td><td class="px-3 py-2 text-muted">$0.27 / $1.10</td><td class="px-3 py-2 hidden md:table-cell text-muted">tools · json</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rounded-xl2 border border-line bg-panel2/40 p-4">
+      <div class="flex items-center mb-2"><span class="text-[11px] text-muted">Playground</span><span class="ml-auto text-[10px] text-muted">deepseek-chat-v3 · 380 ms · 42 tokens</span></div>
+      <div class="flex gap-2">
+        <div class="flex-1 h-9 rounded-lg bg-panel border border-line px-2.5 flex items-center text-[12px] text-muted">Test a prompt against the selected model…</div>
+        <button class="h-9 px-3 rounded-lg bg-accent text-[12px] font-medium">Run</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 11 · SETTINGS -->
+<section id="view-settings" class="view">
+<div class="rounded-2xl border border-line bg-panel overflow-hidden min-h-[720px]">
+  <header class="h-14 border-b border-line px-4 sm:px-6 flex items-center"><span class="text-[13px]">Settings</span></header>
+  <div class="p-4 sm:p-6 grid lg:grid-cols-[190px_1fr] gap-5">
+    <nav class="space-y-0.5 text-[12px]">
+      <div class="px-2.5 py-2 rounded-lg bg-white/5">Accounts</div>
+      <div class="px-2.5 py-2 rounded-lg text-muted">Preferences</div>
+      <div class="px-2.5 py-2 rounded-lg text-muted">Security</div>
+      <div class="px-2.5 py-2 rounded-lg text-muted">Telegram</div>
+      <div class="px-2.5 py-2 rounded-lg text-muted">Notifications</div>
+    </nav>
+    <div class="space-y-4 max-w-2xl">
+      <div class="rounded-xl2 border border-line">
+        <div class="px-4 py-3 border-b border-line flex items-center">
+          <div><div class="text-[12.5px] font-medium">Social accounts</div><div class="text-[10.5px] text-muted mt-0.5">Destinations shown on every content card.</div></div>
+          <button class="ml-auto h-7 px-2 rounded-md bg-accent text-[11px] flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i>Add</button>
+        </div>
+        <div class="divide-y divide-line">
+          <div class="px-4 py-2.5 flex items-center gap-2.5"><i data-lucide="instagram" class="w-4 h-4"></i><div class="text-[12px]">@umer.ai</div><div class="text-[10.5px] text-muted">Primary</div><span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-ready/15 text-ready border border-ready/30">Active</span></div>
+          <div class="px-4 py-2.5 flex items-center gap-2.5"><i data-lucide="instagram" class="w-4 h-4"></i><div class="text-[12px]">@buildinpublic</div><span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-ready/15 text-ready border border-ready/30">Active</span></div>
+          <div class="px-4 py-2.5 flex items-center gap-2.5"><i data-lucide="youtube" class="w-4 h-4"></i><div class="text-[12px]">Umer Tech</div><span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-ready/15 text-ready border border-ready/30">Active</span></div>
+          <div class="px-4 py-2.5 flex items-center gap-2.5 text-muted"><i data-lucide="twitter" class="w-4 h-4"></i><div class="text-[12px]">@umer2k1</div><span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-white/5 border border-line">Paused</span></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl2 border border-line">
+        <div class="px-4 py-3 border-b border-line text-[12.5px] font-medium">Security</div>
+        <div class="p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="text-[12px]">PIN</div>
+            <div class="text-[11px] text-muted">••••••</div>
+            <button class="ml-auto h-7 px-2 rounded-md bg-panel2 border border-line text-[11px]">Change PIN</button>
+          </div>
+          <div class="h-px bg-line"></div>
+          <div class="text-[11px] text-muted mb-1">Active devices</div>
+          <div class="flex items-center gap-2 text-[11.5px]"><i data-lucide="laptop" class="w-3.5 h-3.5 text-muted"></i>MacBook · Karachi · now<button class="ml-auto text-[10px] text-muted">This device</button></div>
+          <div class="flex items-center gap-2 text-[11.5px]"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-muted"></i>iPhone · Karachi · 2h ago<button class="ml-auto text-[10px] text-red-400">Revoke</button></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl2 border border-line">
+        <div class="px-4 py-3 border-b border-line text-[12.5px] font-medium">Telegram</div>
+        <div class="p-4 space-y-2 text-[11.5px]">
+          <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-ready"></span>@umer_content_bot<span class="ml-auto text-[10px] text-muted">webhook ok · 42 ms</span></div>
+          <div class="text-[10.5px] text-muted">Allowed chats: 1 · Last message 3 min ago</div>
+          <button class="h-7 px-2 rounded-md bg-panel2 border border-line text-[11px] mt-1">Re-register webhook</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 12 · MOBILE -->
+<section id="view-mobile" class="view">
+  <div class="rounded-2xl border border-line bg-panel p-4 sm:p-6">
+    <h2 class="text-[13px] font-medium mb-1">Mobile · 390 × 844</h2>
+    <p class="text-[11.5px] text-muted mb-5">Bottom tab bar: Home · Library · (+ ) · Pipeline · More. Pipeline scrolls horizontally per column.</p>
+
+    <div class="flex flex-wrap gap-5 justify-center">
+
+      <!-- mobile 1: library -->
+      <div class="w-[300px] rounded-[26px] border border-line bg-black p-2 shadow-2xl">
+        <div class="rounded-[20px] overflow-hidden bg-panel border border-line h-[560px] flex flex-col">
+          <div class="px-3 py-2 border-b border-line flex items-center gap-2">
+            <div class="w-5 h-5 rounded-md bg-accent grid place-items-center text-[9px] font-bold">C</div>
+            <span class="text-[12px] font-medium">Library</span>
+            <i data-lucide="search" class="w-3.5 h-3.5 text-muted ml-auto"></i>
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-muted"></i>
+          </div>
+          <div class="px-2.5 py-2 flex gap-1.5 overflow-hidden">
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 shrink-0">All</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full border border-line text-muted shrink-0">Idea</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full border border-line text-muted shrink-0">Editing</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full border border-line text-muted shrink-0">Ready</span>
+          </div>
+          <div class="flex-1 overflow-hidden px-2.5 grid grid-cols-2 gap-2 content-start">
+            <div class="rounded-lg border border-line overflow-hidden">
+              <div class="thumb aspect-[4/5] grid place-items-center"><i data-lucide="play" class="w-4 h-4 text-white/50"></i></div>
+              <div class="p-1.5"><div class="text-[9.5px] leading-tight line-clamp-2">Snowflake Cortex: AI SQL</div><div class="flex gap-1 mt-1"><span class="text-[8px] px-1 rounded bg-idea/15 text-idea">Idea</span><span class="text-[8px] px-1 rounded bg-editing/15 text-editing">High</span></div></div>
+            </div>
+            <div class="rounded-lg border border-line overflow-hidden">
+              <div class="thumb-2 aspect-[4/5] grid place-items-center"><i data-lucide="play" class="w-4 h-4 text-white/50"></i></div>
+              <div class="p-1.5"><div class="text-[9.5px] leading-tight line-clamp-2">Workflow in a weekend</div><div class="flex gap-1 mt-1"><span class="text-[8px] px-1 rounded bg-ready/15 text-ready">Ready</span></div></div>
+            </div>
+            <div class="rounded-lg border border-line overflow-hidden">
+              <div class="thumb-3 aspect-[4/5] grid place-items-center"><i data-lucide="play" class="w-4 h-4 text-white/50"></i></div>
+              <div class="p-1.5"><div class="text-[9.5px] leading-tight line-clamp-2">Hooks that doubled retention</div></div>
+            </div>
+            <div class="rounded-lg border border-line overflow-hidden">
+              <div class="thumb-4 aspect-[4/5] grid place-items-center"><i data-lucide="play" class="w-4 h-4 text-white/50"></i></div>
+              <div class="p-1.5"><div class="text-[9.5px] leading-tight line-clamp-2">Pricing page teardown</div></div>
+            </div>
+          </div>
+          <div class="border-t border-line px-2 py-2 flex items-center justify-between text-muted">
+            <div class="flex flex-col items-center text-[8px] gap-0.5 text-accent2"><i data-lucide="home" class="w-4 h-4"></i>Home</div>
+            <div class="flex flex-col items-center text-[8px] gap-0.5"><i data-lucide="library" class="w-4 h-4"></i>Library</div>
+            <div class="w-9 h-9 rounded-full bg-accent grid place-items-center -mt-3 border-4 border-panel"><i data-lucide="plus" class="w-4 h-4 text-white"></i></div>
+            <div class="flex flex-col items-center text-[8px] gap-0.5"><i data-lucide="kanban" class="w-4 h-4"></i>Pipeline</div>
+            <div class="flex flex-col items-center text-[8px] gap-0.5"><i data-lucide="menu" class="w-4 h-4"></i>More</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- mobile 2: chat / telegram + detail -->
+      <div class="w-[300px] rounded-[26px] border border-line bg-black p-2 shadow-2xl">
+        <div class="rounded-[20px] overflow-hidden bg-panel border border-line h-[560px] flex flex-col">
+          <div class="px-3 py-2 border-b border-line flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-muted"></i>
+            <span class="text-[12px] font-medium truncate">Snowflake Cortex</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-editing/15 text-editing ml-auto shrink-0">Editing</span>
+          </div>
+          <div class="p-2.5 space-y-2.5 overflow-hidden">
+            <div class="thumb aspect-[4/5] rounded-lg grid place-items-center max-h-[180px]"><i data-lucide="play" class="w-6 h-6 text-white/50"></i></div>
+            <div class="text-[11px] font-medium leading-snug">Snowflake Cortex: AI SQL that just works</div>
+            <div class="text-[9.5px] text-muted">@datawithbaraa · 12 Nov</div>
+            <div class="rounded-lg border border-line bg-panel2/40 p-2">
+              <div class="text-[8px] uppercase tracking-wide text-muted mb-0.5">Hook</div>
+              <div class="text-[10px]">"Stop writing SQL by hand."</div>
+            </div>
+            <div class="rounded-lg border border-line bg-panel2/40 p-2">
+              <div class="text-[8px] uppercase tracking-wide text-muted mb-0.5">Why I saved this</div>
+              <div class="text-[10px]">Good 40s demo format, no face.</div>
+            </div>
+            <div class="flex gap-1.5">
+              <span class="text-[8.5px] px-1.5 py-0.5 rounded bg-white/5 border border-line">ai</span>
+              <span class="text-[8.5px] px-1.5 py-0.5 rounded bg-white/5 border border-line">sql</span>
+              <span class="text-[8.5px] px-1.5 py-0.5 rounded bg-white/5 border border-line">demo</span>
+            </div>
+            <div class="flex items-center gap-1.5 rounded-lg border border-line bg-panel2/40 px-2 py-1.5">
+              <i data-lucide="instagram" class="w-3 h-3"></i>
+              <span class="text-[9.5px]">@umer.ai</span>
+              <span class="text-[8.5px] text-muted">not posted</span>
+              <span class="ml-auto text-[8.5px] px-1 py-0.5 rounded bg-white/5 border border-line">Mark</span>
+            </div>
+          </div>
+          <div class="mt-auto p-2.5 border-t border-line">
+            <button class="w-full h-8 rounded-lg bg-accent text-[11px] font-medium">Move to Ready</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- mobile 3: telegram conversation -->
+      <div class="w-[300px] rounded-[26px] border border-line bg-black p-2 shadow-2xl">
+        <div class="rounded-[20px] overflow-hidden bg-[#0e1621] border border-line h-[560px] flex flex-col">
+          <div class="px-3 py-2 border-b border-line flex items-center gap-2 bg-panel">
+            <div class="w-6 h-6 rounded-full bg-accent grid place-items-center"><i data-lucide="bot" class="w-3 h-3 text-white"></i></div>
+            <div><div class="text-[11px] font-medium">Content OS</div><div class="text-[8.5px] text-ready">bot</div></div>
+          </div>
+          <div class="flex-1 p-2.5 space-y-2 overflow-hidden">
+            <div class="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-[#2b5278] px-2.5 py-1.5 text-[10px]">https://instagram.com/reel/Cxyz123</div>
+            <div class="max-w-[92%] rounded-lg rounded-bl-sm bg-[#182533] px-2.5 py-2">
+              <div class="text-[9.5px] font-medium">🎬 Snowflake Cortex: AI SQL</div>
+              <div class="text-[8.5px] text-white/60 mt-0.5">📸 IG · @datawithbaraa · 0:42</div>
+              <div class="text-[8.5px] text-white/60">🏷 ai, sql, demo</div>
+              <div class="text-[9px] mt-1 leading-snug">Screen demo of NL→SQL. Payoff at second 8.</div>
+              <div class="text-[8.5px] text-white/50 mt-1">📌 Idea · Medium · Due —</div>
+              <div class="grid grid-cols-3 gap-1 mt-1.5">
+                <div class="text-[8.5px] text-center py-1 rounded bg-white/5 border border-white/10">▶ Open</div>
+                <div class="text-[8.5px] text-center py-1 rounded bg-white/5 border border-white/10">🚀 Shot</div>
+                <div class="text-[8.5px] text-center py-1 rounded bg-white/5 border border-white/10">✏️ Edit</div>
+              </div>
+            </div>
+            <div class="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-[#2b5278] px-2.5 py-1.5 text-[10px]">upload tomorrow, high priority</div>
+            <div class="max-w-[92%] rounded-lg rounded-bl-sm bg-[#182533] px-2.5 py-2 text-[9.5px]">
+              Done ✅
+              <div class="text-white/60 mt-1">• Priority → <span class="text-amber-400">High</span></div>
+              <div class="text-white/60">• Scheduled → <span class="text-white/85">Wed 2 Dec, 9:00 am</span></div>
+            </div>
+            <div class="ml-auto max-w-[85%] rounded-lg rounded-br-sm bg-[#2b5278] px-2.5 py-1.5 text-[10px]">I shot this one</div>
+            <div class="max-w-[92%] rounded-lg rounded-bl-sm bg-[#182533] px-2.5 py-2 text-[9.5px]">Moved <span class="text-white/85">Snowflake Cortex</span> → <span class="text-blue-400">Recorded</span>.</div>
+          </div>
+          <div class="p-2 border-t border-line flex items-center gap-1.5 bg-panel">
+            <div class="flex-1 h-7 rounded-full bg-panel2 border border-line px-2.5 flex items-center text-[9px] text-muted">Message or paste a link…</div>
+            <div class="w-7 h-7 rounded-full bg-accent grid place-items-center"><i data-lucide="send" class="w-3 h-3 text-white"></i></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer class="max-w-[1560px] mx-auto px-4 sm:px-6 py-8 text-[11px] text-muted">
+  Content OS mockup · 12 screens · not production code · approve at <span class="text-ink">docs/12-open-questions.md</span>
+</footer>
+
+<script>
+  const views = document.querySelectorAll('.view');
+  const buttons = document.querySelectorAll('[data-view]');
+
+  function show(name) {
+    views.forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+    document.querySelectorAll('#mocknav button').forEach(b => {
+      const on = b.dataset.view === name;
+      b.classList.toggle('bg-white/10', on);
+      b.classList.toggle('text-ink', on);
+    });
+    document.querySelectorAll('a[data-view]').forEach(a => {
+      a.classList.toggle('active', a.dataset.view === name);
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  buttons.forEach(el => el.addEventListener('click', e => {
+    e.preventDefault();
+    show(el.dataset.view);
+  }));
+
+  show('login');
+
+  // icons
+  window.addEventListener('load', () => lucide.createIcons());
+  new MutationObserver(() => lucide.createIcons()).observe(document.body, { childList: true, subtree: true });
+</script>
+</body>
+</html>
