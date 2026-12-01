@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+import re
 from typing import Any
 
 import httpx
@@ -103,3 +105,21 @@ async def set_webhook(url: str, secret: str) -> dict:
 
 async def get_me() -> dict:
     return await call("getMe", {})
+
+
+_MD_BOLD = re.compile(r"\*\*(.+?)\*\*", re.S)
+_MD_ITALIC = re.compile(r"(?<!\*)\*([^*\n]+?)\*(?!\*)")
+_MD_CODE = re.compile(r"`([^`\n]+)`")
+
+
+def format_outgoing(text: str) -> str:
+    """Make model output safe for parse_mode=HTML.
+
+    Escape first, then allow the two marks a model reliably produces. Anything else is
+    left literal, which is better than a 400 from Telegram.
+    """
+    escaped = html.escape(text, quote=False)
+    escaped = _MD_BOLD.sub(r"<b>\1</b>", escaped)
+    escaped = _MD_ITALIC.sub(r"<i>\1</i>", escaped)
+    escaped = _MD_CODE.sub(r"<code>\1</code>", escaped)
+    return escaped

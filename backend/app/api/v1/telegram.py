@@ -22,7 +22,9 @@ from app.core.db import SessionLocal, get_session
 from app.core.logging import get_logger
 from app.integrations.telegram import client as telegram
 from app.integrations.telegram.card import CardContent, build_card
+from app.ai.agent import handle_message
 from app.models.content import ContentItem, ContentStage, Priority
+from app.models.conversation import AIMessage
 from app.models.job import JobKind
 from app.models.telegram import TelegramUpdate
 from app.models.user import User
@@ -189,14 +191,7 @@ async def _handle_message_text(chat_id: int, text: str, message_id: int | None) 
     """Runs after the webhook returns. Captures links, otherwise asks the agent."""
     urls = extract_urls(text)
     if not urls:
-        try:
-            await telegram.send_message(
-                chat_id,
-                "Send a link to save it, or ask about your library.",
-                reply_to=message_id,
-            )
-        except telegram.TelegramError:
-            pass
+        await _converse(chat_id, text, message_id)
         return
 
     async with SessionLocal() as db:
@@ -281,3 +276,39 @@ async def status_endpoint() -> dict:
         }
     except telegram.TelegramError as exc:
         return {"configured": True, "reachable": False, "error": str(exc)[:200]}
+
+
+async def _converse(chat_id: int, text: str, message_id: int | None) -> None:
+    """Free text goes to the agent; its answer is logged with the turn."""
+    async with SessionLocal() as db:
+        user = (await db.scalars(select(User).limit(1))).first()
+        if user is None:
+            return
+
+        history_rows = (
+            await db.scalars(
+                select(AIMessage)
+                .where(AIMessage.chat_id == chat_id)
+                .order_by(AIMessage.created_at.desc())
+                .limit(8)
+            )
+        ).all()
+        history = [
+            {"role": row.role, "content": row.content}
+            for row in reversed(history_rows)
+            if row.role in {"user", "assistant"}
+        ]
+
+        db.add(AIMessage(chat_id=chat_id, role="user", content=text[:2000]))
+        try:
+            reply = await handle_message(db, user, text, history)
+        except Exception as exc:
+            log.warning("agent.failed", error=str(exc)[:300])
+            reply = "The AI is unavailable right now. Send a link and I will still save it."
+        db.add(AIMessage(chat_id=chat_id, role="assistant", content=reply[:4000], payload={}))
+        await db.commit()
+
+    try:
+        await telegram.send_message(chat_id, telegram.format_outgoing(reply), reply_to=message_id)
+    except telegram.TelegramError:
+        pass
