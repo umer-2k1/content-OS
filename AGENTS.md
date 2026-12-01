@@ -100,6 +100,53 @@ checks do not make the AI Genesis Kit unusable.
 
 ## Commands
 
+Backend (`backend/`, Python 3.12, `venv` + `pip`):
+
+- Install: `cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`
+- Migrate: `cd backend && .venv/bin/alembic upgrade head`
+- API: `cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000`
+- Worker: `cd backend && .venv/bin/python -m app.jobs.worker`
+- Lint: `cd backend && .venv/bin/ruff check app tests`
+- Tests: `cd backend && .venv/bin/python -m pytest -q`
+
+Frontend (`frontend/`, Vite + React + TypeScript, pnpm):
+
+- Install: `cd frontend && pnpm install`
+- Dev: `cd frontend && pnpm run dev` (http://localhost:5173)
+- Build: `cd frontend && pnpm run build`
+- Typecheck: `cd frontend && pnpm run typecheck`
+
+Verify (what CI runs):
+
+```
+cd backend && .venv/bin/ruff check app tests && .venv/bin/python -m pytest -q
+cd frontend && pnpm run build
+```
+
+## Automatic verification
+
+Automatic GitHub checks are a separate explicit setup. `/onboard` and `/adopt`
+only report existing checks and point to `/ci` or `$ci` when none exist. Running
+`/ci` inspects the real project and defines one `Verify` command from checks that
+already exist. Use this order when available: typecheck, tests, then build. Never
+invent a test runner or another check just to fill the command.
+
+For JavaScript and TypeScript projects, prefer a package script such as `verify`
+and use the detected package manager. For other stacks, use the native task
+runner or exact combined command. Record the exact command under Commands below.
+
+The optional `.github/workflows/verify.yml` must run that same command for pull
+requests and pushes to the default branch. Preserve existing workflows, use the
+project's real runtime and install command, and grant only `contents: read` by
+default. This setup does not add local git hooks, coverage, browser tests,
+security scans, or version matrices. Those remain later project choices.
+
+GitHub branch protection or a ruleset can require the check after the repository
+is pushed, but that is a separate remote setting. Missing automatic GitHub
+checks do not make the AI Genesis Kit unusable.
+
+## Commands
+
 For the Next.js application in `web/`.
 
 - Dev server: `npm --prefix web run dev` (http://localhost:3000)
