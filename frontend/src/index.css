@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+
+/* Design tokens — the only place colours are defined. */
+@theme {
+  --color-background: #08080a;
+  --color-panel: #0f0f12;
+  --color-panel-2: #141418;
+  --color-line: #222228;
+  --color-foreground: #ececf1;
+  --color-muted: #8a8a96;
+  --color-accent: #7c5cff;
+  --color-accent-soft: #a78bfa;
+
+  /* pipeline stages */
+  --color-stage-idea: #71717a;
+  --color-stage-recorded: #3b82f6;
+  --color-stage-editing: #f59e0b;
+  --color-stage-ready: #10b981;
+  --color-stage-published: #8b5cf6;
+
+  --radius-card: 14px;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+
+  /* focus visibility is a hard requirement in this project */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2a31;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
