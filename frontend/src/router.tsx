@@ -2,8 +2,14 @@ import { createRootRoute, createRoute, createRouter } from '@tanstack/react-rout
 import { AppShell } from '@/components/app-shell'
 import { LoginPage } from '@/features/auth/login-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
+import { AiPage } from '@/features/ai/ai-page'
+import { CalendarPage } from '@/features/calendar/calendar-page'
+import { CreatorsPage } from '@/features/creators/creators-page'
 import { LibraryPage } from '@/features/library/library-page'
-import { PlaceholderPage } from '@/features/placeholder-page'
+import { MusicPage } from '@/features/music/music-page'
+import { NotesPage } from '@/features/notes/notes-page'
+import { PipelinePage } from '@/features/pipeline/pipeline-page'
+import { SettingsPage } from '@/features/settings/settings-page'
 
 const rootRoute = createRootRoute()
 
@@ -30,37 +36,24 @@ const dashboardRoute = createRoute({
  * Placeholder routes exist so navigation is real and testable before each
  * feature lands. Every one is replaced in its own phase.
  */
-const placeholders = [
-  {
-    path: '/pipeline',
-    title: 'Pipeline',
-    description: 'Idea → Recorded → Editing → Ready → Published.',
-  },
-  { path: '/calendar', title: 'Calendar', description: 'Deadlines, schedules and published dates.' },
-  { path: '/music', title: 'Music', description: 'Tracks you actually reuse.' },
-  { path: '/creators', title: 'Creators', description: 'People worth studying, across platforms.' },
-  { path: '/notes', title: 'Notes & learnings', description: 'What worked, what did not.' },
-  { path: '/ai', title: 'AI & Models', description: 'Providers, catalogue and per-task routing.' },
-  { path: '/settings', title: 'Settings', description: 'Accounts, PIN, devices and Telegram.' },
+const pageRoutes = [
+  { path: '/library', component: LibraryPage },
+  { path: '/pipeline', component: PipelinePage },
+  { path: '/calendar', component: CalendarPage },
+  { path: '/music', component: MusicPage },
+  { path: '/creators', component: CreatorsPage },
+  { path: '/notes', component: NotesPage },
+  { path: '/ai', component: AiPage },
+  { path: '/settings', component: SettingsPage },
 ] as const
 
-const placeholderRoutes = placeholders.map((item) =>
-  createRoute({
-    getParentRoute: () => shellRoute,
-    path: item.path,
-    component: () => <PlaceholderPage title={item.title} description={item.description} />,
-  }),
+const pageRouteTree = pageRoutes.map((route) =>
+  createRoute({ getParentRoute: () => shellRoute, path: route.path, component: route.component }),
 )
-
-const libraryRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/library',
-  component: LibraryPage,
-})
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
-  shellRoute.addChildren([dashboardRoute, libraryRoute, ...placeholderRoutes]),
+  shellRoute.addChildren([dashboardRoute, ...pageRouteTree]),
 ])
 
 export const router = createRouter({
