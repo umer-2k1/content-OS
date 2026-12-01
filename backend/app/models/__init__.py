@@ -6,6 +6,7 @@ table defined in another module, and the first flush fails at runtime.
 
 from app.models.base import Base
 from app.models.content import ContentItem, ContentStage, ContentStageEvent, Priority
+from app.models.conversation import AIMessage
 from app.models.creator import Creator, CreatorProfile
 from app.models.music import ContentMusic, MusicTrack
 from app.models.note import Note, NoteAttachment, NoteLink, Tag, TagLink
@@ -15,6 +16,7 @@ from app.models.telegram import TelegramUpdate
 from app.models.user import Session, User
 
 __all__ = [
+    "AIMessage",
     "Base",
     "ContentItem",
     "ContentMusic",
