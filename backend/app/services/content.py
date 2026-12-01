@@ -10,7 +10,13 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models.content import ContentItem, ContentStage, ContentStageEvent, Priority
+from app.models.content import (
+    ContentItem,
+    ContentStage,
+    ContentStageEvent,
+    Priority,
+    ProcessingState,
+)
 from app.models.user import User
 from app.services.urls import parse_url
 

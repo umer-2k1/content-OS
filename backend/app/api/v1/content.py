@@ -10,6 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session
 from app.core.deps import AuthContext, get_auth_context
 from app.models.content import ContentStage, Priority
+from app.models.job import JobKind
+from app.services import jobs as job_service
 from app.schemas.content import (
     ContentCreate,
     ContentDetail,
@@ -96,6 +98,31 @@ async def create_content(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": {"code": "invalid_url", "message": str(exc)}},
         ) from exc
+    await job_service.enqueue(
+        db, kind=JobKind.capture, user_id=context.user.id, entity_type="content",
+        entity_id=item.id,
+    )
+    return ContentOut.model_validate(item)
+
+
+@router.post("/{item_id}/capture", response_model=ContentOut)
+async def recapture(
+    item_id: uuid.UUID,
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> ContentOut:
+    """Re-runs scraping and enrichment for one card (retry after a failure)."""
+    try:
+        item = await content_service.get_item(db, context.user.id, item_id)
+    except ContentError as exc:
+        raise _http_error(exc) from exc
+    item.processing = content_service.ProcessingState.pending
+    item.processing_error = None
+    await db.commit()
+    await job_service.enqueue(
+        db, kind=JobKind.capture, user_id=context.user.id, entity_type="content",
+        entity_id=item.id, max_attempts=2,
+    )
     return ContentOut.model_validate(item)
 
 
