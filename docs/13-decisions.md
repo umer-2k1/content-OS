@@ -58,3 +58,18 @@ Qdrant deferred to phase 12.
 quick-add exists as a fallback, not the primary path.
 **Consequence:** phase ordering in `09-roadmap.md` is: 0 foundation → 1 auth → 2 content core
 → 3 capture → 4 telegram + agent → 5 board → 6 targets → 7 calendar.
+
+---
+
+## D-007 · Cloudinary for media storage, not R2/S3
+**Decision:** Thumbnails, generated previews and note attachments go to Cloudinary.
+`STORAGE_PROVIDER=cloudinary`, credentials under `CLOUDINARY_*`, assets in the
+`content-os` folder.
+**Alternatives rejected:** Cloudflare R2 / S3 (cheaper egress, but another vendor account and
+no image transformation pipeline); Supabase Storage (couples storage to DB vendor).
+**Consequence:**
+- `integrations/storage/cloudinary.py` implements upload, delete, and URL derivation.
+- Free tier: 25 credits/month — enough for thumbnails, which are a few hundred KB each.
+- Use Cloudinary transformations (`w_600,q_auto,f_auto`) for card images instead of storing
+  multiple sizes. Only the `public_id` is stored in Postgres.
+- Deletion is idempotent: a missing asset is not an error.
