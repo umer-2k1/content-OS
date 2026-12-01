@@ -1,12 +1,26 @@
 import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { AppShell } from '@/components/app-shell'
+import { LoginPage } from '@/features/auth/login-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { PlaceholderPage } from '@/features/placeholder-page'
 
-const rootRoute = createRootRoute({ component: AppShell })
+const rootRoute = createRootRoute()
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  component: LoginPage,
+})
+
+/** Authenticated shell: the guard lives inside AppShell so every child inherits it. */
+const shellRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'shell',
+  component: AppShell,
+})
 
 const dashboardRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => shellRoute,
   path: '/',
   component: DashboardPage,
 })
@@ -17,7 +31,11 @@ const dashboardRoute = createRoute({
  */
 const placeholders = [
   { path: '/library', title: 'Library', description: 'Every saved reference, filterable.' },
-  { path: '/pipeline', title: 'Pipeline', description: 'Idea → Recorded → Editing → Ready → Published.' },
+  {
+    path: '/pipeline',
+    title: 'Pipeline',
+    description: 'Idea → Recorded → Editing → Ready → Published.',
+  },
   { path: '/calendar', title: 'Calendar', description: 'Deadlines, schedules and published dates.' },
   { path: '/music', title: 'Music', description: 'Tracks you actually reuse.' },
   { path: '/creators', title: 'Creators', description: 'People worth studying, across platforms.' },
@@ -28,13 +46,16 @@ const placeholders = [
 
 const placeholderRoutes = placeholders.map((item) =>
   createRoute({
-    getParentRoute: () => rootRoute,
+    getParentRoute: () => shellRoute,
     path: item.path,
     component: () => <PlaceholderPage title={item.title} description={item.description} />,
   }),
 )
 
-const routeTree = rootRoute.addChildren([dashboardRoute, ...placeholderRoutes])
+const routeTree = rootRoute.addChildren([
+  loginRoute,
+  shellRoute.addChildren([dashboardRoute, ...placeholderRoutes]),
+])
 
 export const router = createRouter({
   routeTree,

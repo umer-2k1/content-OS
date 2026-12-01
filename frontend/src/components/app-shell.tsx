@@ -4,12 +4,21 @@ import { cn } from '@/lib/utils'
 import { mainNav } from '@/lib/nav'
 import { useTheme } from '@/lib/theme'
 import { Button } from '@/components/ui/button'
+import { AuthGate } from '@/features/auth/auth-gate'
 
 /**
  * Responsive application shell: fixed sidebar on desktop, bottom bar on mobile.
  * The single `<Outlet />` is the only place route content renders.
  */
 export function AppShell() {
+  return (
+    <AuthGate>
+      <ShellBody />
+    </AuthGate>
+  )
+}
+
+function ShellBody() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { theme, toggleTheme } = useTheme()
   const current = mainNav.find((item) => item.to === pathname)
