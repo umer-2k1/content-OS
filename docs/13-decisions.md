@@ -73,3 +73,26 @@ no image transformation pipeline); Supabase Storage (couples storage to DB vendo
 - Use Cloudinary transformations (`w_600,q_auto,f_auto`) for card images instead of storing
   multiple sizes. Only the `public_id` is stored in Postgres.
 - Deletion is idempotent: a missing asset is not an error.
+
+---
+
+## D-008 · Instagram scraping uses a browser session, not anonymous requests
+**Decision:** Scrape via `yt-dlp` with a cookies file exported from the owner's Chrome
+profile (`backend/secrets/instagram-cookies.txt`, git-ignored). `INSTAGRAM_SCRAPER_MODE=cookie`.
+**Evidence (measured 2026-12-01 on reel `DgZt5KqJM1T`):**
+| method | result |
+| --- | --- |
+| `instagram.com/reel/<id>/` | 302 → `accounts/login` |
+| `api.instagram.com/oembed` | 302 → login |
+| `graphql/query` with public `doc_id` | HTTP 200 "Page Not Found" |
+| `api/v1/oembed` with `x-ig-app-id` | 401 `require_login: true` |
+| `yt-dlp` anonymous | "exceeded the rate-limit for accessing posts anonymously" |
+| `yt-dlp --cookies-from-browser chrome` | full metadata: title, caption, uploader, duration |
+**Consequences:**
+- Anonymous scraping is not an option; the earlier "free scraping" plan is dead.
+- Cookies expire. The app must detect a login-wall response and surface
+  "Instagram session expired — reconnect" in Settings, never a silent failure.
+- Local dev reads the file directly; production stores the same file base64-encoded in a
+  secret and writes it to a temp path at startup.
+- Rate: one URL per message, sequential, 2–3 s apart. Bulk scraping risks the account.
+- The URL is always saved even when scraping fails (unchanged rule).

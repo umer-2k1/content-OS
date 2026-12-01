@@ -41,3 +41,6 @@ pnpm-debug.log*
 *.sqlite
 *.db
 scratch/
+
+# scraper session cookies — never commit
+backend/secrets/
