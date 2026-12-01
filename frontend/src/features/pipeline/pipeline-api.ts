@@ -29,6 +29,18 @@ export function useBoard() {
  * Optimistic move: the card jumps immediately, and a failure puts it back.
  * A kanban that waits for a round trip before showing the move feels broken.
  */
+export function useReorder() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ stage, orderedIds }: { stage: Stage; orderedIds: string[] }) =>
+      apiFetch<{ updated: number }>("/pipeline/reorder", {
+        method: "PUT",
+        body: { stage, ordered_ids: orderedIds },
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["pipeline", "board"] }),
+  })
+}
+
 export function useBoardMove() {
   const queryClient = useQueryClient()
   const key = ['pipeline', 'board'] as const

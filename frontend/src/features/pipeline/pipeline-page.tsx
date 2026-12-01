@@ -3,7 +3,7 @@ import { ChevronRight, Play } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { ContentItem, Stage } from '@/features/library/library-api'
-import { BOARD_STAGES, STAGE_LABEL, useBoard, useBoardMove } from './pipeline-api'
+import { BOARD_STAGES, STAGE_LABEL, useBoard, useBoardMove, useReorder } from './pipeline-api'
 
 const DOT: Record<Stage, string> = {
   idea: 'bg-stage-idea',
@@ -24,17 +24,30 @@ const PRIORITY_TONE = {
 export function PipelinePage() {
   const board = useBoard()
   const move = useBoardMove()
+  const reorder = useReorder()
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<Stage | null>(null)
 
   const stages = board.data?.stages ?? {}
 
-  const drop = (stage: Stage) => {
-    if (dragging) {
-      move.mutate({ id: dragging, stage })
-      setDragging(null)
-      setOver(null)
-    }
+  const drop = (stage: Stage, beforeId?: string) => {
+    if (!dragging) return
+    const current = stages[stage] ?? []
+    const withoutDragged = current.filter((card) => card.id !== dragging)
+    const index = beforeId ? withoutDragged.findIndex((card) => card.id === beforeId) : -1
+    const nextOrder =
+      index === -1
+        ? [dragging, ...withoutDragged.map((card) => card.id)]
+        : [
+            ...withoutDragged.slice(0, index).map((card) => card.id),
+            dragging,
+            ...withoutDragged.slice(index).map((card) => card.id),
+          ]
+
+    move.mutate({ id: dragging, stage })
+    reorder.mutate({ stage, orderedIds: nextOrder })
+    setDragging(null)
+    setOver(null)
   }
 
   return (
@@ -61,7 +74,10 @@ export function PipelinePage() {
                     setOver(stage)
                   }}
                   onDragLeave={() => setOver((current) => (current === stage ? null : current))}
-                  onDrop={() => drop(stage)}
+                  onDrop={(event) => {
+                    event.preventDefault()
+                    drop(stage)
+                  }}
                   className={cn(
                     'flex w-[180px] shrink-0 flex-col rounded-[var(--radius-card)] border border-line bg-panel-2/40 transition-colors',
                     over === stage && 'border-accent/60 bg-accent/5',
@@ -82,6 +98,7 @@ export function PipelinePage() {
                         <Card
                           key={card.id}
                           card={card}
+                          onDropBefore={() => drop(stage, card.id)}
                           dragging={dragging === card.id}
                           onDragStart={() => setDragging(card.id)}
                           onDragEnd={() => setDragging(null)}
@@ -110,18 +127,26 @@ function Card({
   onDragStart,
   onDragEnd,
   onAdvance,
+  onDropBefore,
 }: {
   card: ContentItem
   dragging: boolean
   onDragStart: () => void
   onDragEnd: () => void
   onAdvance: () => void
+  onDropBefore: () => void
 }) {
   return (
     <article
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onDropBefore()
+      }}
       className={cn(
         'cursor-grab rounded-lg border border-line bg-panel p-2.5 active:cursor-grabbing',
         dragging && 'opacity-50',
