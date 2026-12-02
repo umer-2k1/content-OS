@@ -1,12 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import DOMPurify from 'dompurify'
-import { Loader2, Pin, Plus, Save, Trash2 } from 'lucide-react'
+import { ImagePlus, Loader2, Paperclip, Pin, Plus, Save, Trash2 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
 import { RichTextEditor, type RichTextValue } from '@/components/ui/rich-text-editor'
 import { cn, formatDate } from '@/lib/utils'
+
+interface Attachment {
+  id: string
+  url: string
+  file_name: string
+  mime_type: string | null
+  size_bytes: number | null
+}
 
 interface Note {
   id: string
@@ -74,6 +82,35 @@ export function NotesPage() {
       setSelected(null)
       queryClient.invalidateQueries({ queryKey: ['notes'] })
     },
+  })
+
+  const fileInput = useRef<HTMLInputElement | null>(null)
+  const noteId = selected
+
+  const attachments = useQuery({
+    queryKey: ['notes', 'attachments', noteId],
+    queryFn: () => apiFetch<Attachment[]>(`/notes/${noteId}/attachments`),
+    enabled: Boolean(noteId),
+  })
+
+  const upload = useMutation({
+    mutationFn: async (file: File) => {
+      const body = new FormData()
+      body.append('file', file)
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL ?? '/api/v1'}/notes/${noteId}/attachments`,
+        { method: 'POST', body, credentials: 'include' },
+      )
+      if (!response.ok) throw new Error('Upload failed')
+      return (await response.json()) as Attachment
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notes', 'attachments', noteId] }),
+  })
+
+  const removeAttachment = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<void>(`/notes/${noteId}/attachments/${id}`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notes', 'attachments', noteId] }),
   })
 
   const items = notes.data ?? []
@@ -171,6 +208,60 @@ export function NotesPage() {
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden />
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(attachments.data ?? []).map((file) => (
+                <span
+                  key={file.id}
+                  className="group flex items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-2 py-1"
+                >
+                  {file.mime_type?.startsWith('image/') ? (
+                    <img src={file.url} alt="" className="h-5 w-5 rounded object-cover" />
+                  ) : (
+                    <Paperclip className="h-3 w-3 text-muted" aria-hidden />
+                  )}
+                  <a
+                    href={file.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="max-w-40 truncate text-[10.5px] text-muted hover:text-foreground"
+                  >
+                    {file.file_name}
+                  </a>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${file.file_name}`}
+                    onClick={() => removeAttachment.mutate(file.id)}
+                    className="text-muted/60 hover:text-red-400"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                className="flex items-center gap-1 rounded-lg border border-dashed border-line px-2 py-1 text-[10.5px] text-muted hover:text-foreground"
+              >
+                {upload.isPending ? (
+                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+                ) : (
+                  <ImagePlus className="h-3 w-3" aria-hidden />
+                )}
+                attach
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                hidden
+                accept="image/*,application/pdf"
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  if (file) upload.mutate(file)
+                  event.target.value = ''
+                }}
+              />
             </div>
 
             <RichTextEditor
