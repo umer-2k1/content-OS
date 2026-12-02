@@ -5,6 +5,7 @@ import { AppShell } from '@/components/app-shell'
 import { LoginPage } from '@/features/auth/login-page'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { AiPage } from '@/features/ai/ai-page'
+import { AnalyticsPage } from '@/features/analytics/analytics-page'
 import { CreatorsPage } from '@/features/creators/creators-page'
 import { ContentDetailPage } from '@/features/library/content-detail-page'
 import { LibraryPage } from '@/features/library/library-page'
@@ -82,6 +83,7 @@ const pageRoutes = [
   { path: '/creators', component: CreatorsPage },
   { path: '/notes', component: NotesRoute },
   { path: '/ai', component: AiPage },
+  { path: '/analytics', component: AnalyticsPage },
   { path: '/settings', component: SettingsPage },
 ] as const
 

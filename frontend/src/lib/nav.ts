@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Calendar,
   KanbanSquare,
   LayoutDashboard,
@@ -26,6 +27,7 @@ export const mainNav: NavItem[] = [
   { to: '/music', label: 'Music', icon: Music },
   { to: '/creators', label: 'Creators', icon: Users },
   { to: '/notes', label: 'Notes', icon: NotebookPen },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/ai', label: 'AI & Models', icon: Sparkles },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
