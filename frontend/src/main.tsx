@@ -5,6 +5,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { router } from './router'
 import { ThemeProvider } from './lib/theme'
 import './index.css'
+import { registerSW } from 'virtual:pwa-register'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,6 +16,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// keeps the installed app current without a manual reload
+registerSW({ immediate: true })
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element #root not found')
