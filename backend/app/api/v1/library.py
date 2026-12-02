@@ -5,18 +5,20 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.db import get_session
 from app.core.deps import AuthContext, get_auth_context
+from app.integrations.storage import cloudinary
 from app.models.content import Platform
 from app.models.creator import Creator, CreatorProfile
 from app.models.job import JobKind
 from app.models.music import MusicTrack
-from app.models.note import Note, NoteLink
+from app.models.note import Note, NoteAttachment, NoteLink
 from app.services import jobs as job_service
 from app.services.urls import parse_url
 
@@ -333,6 +335,87 @@ async def create_note(
     await db.commit()
     await db.refresh(note)
     return NoteOut.model_validate(note)
+
+
+class AttachmentOut(BaseModel):
+    id: uuid.UUID
+    url: str
+    file_name: str
+    mime_type: str | None = None
+    size_bytes: int | None = None
+
+    model_config = {"from_attributes": True}
+
+
+@router.get("/notes/{note_id}/attachments", response_model=list[AttachmentOut])
+async def list_attachments(
+    note_id: uuid.UUID,
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> list[AttachmentOut]:
+    note = await db.get(Note, note_id)
+    if note is None or note.user_id != context.user.id:
+        raise HTTPException(status_code=404, detail={"error": {"code": "not_found", "message": "Note not found"}})
+    return [AttachmentOut.model_validate(item) for item in note.attachments]
+
+
+@router.post("/notes/{note_id}/attachments", response_model=AttachmentOut, status_code=201)
+async def upload_attachment(
+    note_id: uuid.UUID,
+    file: UploadFile = File(...),
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> AttachmentOut:
+    """Stores the file in Cloudinary and keeps only its URL and metadata rows."""
+    note = await db.get(Note, note_id)
+    if note is None or note.user_id != context.user.id:
+        raise HTTPException(status_code=404, detail={"error": {"code": "not_found", "message": "Note not found"}})
+
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=422, detail={"error": {"code": "validation_error", "message": "Empty file"}})
+
+    try:
+        stored = await cloudinary.upload_bytes(
+            data,
+            filename=file.filename or "attachment",
+            content_type=file.content_type or "application/octet-stream",
+            folder=f"{settings.cloudinary_folder}/notes/{note_id}",
+        )
+    except cloudinary.StorageError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={"error": {"code": "storage_failed", "message": str(exc)[:200]}},
+        ) from exc
+
+    attachment = NoteAttachment(
+        note_id=note_id,
+        storage_key=stored.public_id,
+        url=stored.url,
+        file_name=(file.filename or "attachment")[:240],
+        mime_type=file.content_type,
+        size_bytes=len(data),
+    )
+    db.add(attachment)
+    await db.commit()
+    await db.refresh(attachment)
+    return AttachmentOut.model_validate(attachment)
+
+
+@router.delete("/notes/{note_id}/attachments/{attachment_id}", status_code=204)
+async def delete_attachment(
+    note_id: uuid.UUID,
+    attachment_id: uuid.UUID,
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> Response:
+    attachment = await db.get(NoteAttachment, attachment_id)
+    if attachment is None or attachment.note_id != note_id:
+        raise HTTPException(status_code=404, detail={"error": {"code": "not_found", "message": "Attachment not found"}})
+    await cloudinary.delete_asset(attachment.storage_key)
+    await db.delete(attachment)
+    await db.commit()
+    return Response(status_code=204)
 
 
 @router.patch("/notes/{note_id}", response_model=NoteOut)

@@ -45,6 +45,48 @@ def _signature(params: dict[str, str]) -> str:
     return hashlib.sha1(f"{to_sign}{settings.cloudinary_api_secret}".encode()).hexdigest()
 
 
+async def upload_bytes(
+    data: bytes,
+    *,
+    filename: str,
+    content_type: str,
+    folder: str | None = None,
+) -> StoredAsset:
+    """Direct upload for files the owner attaches (notes, reference images)."""
+    if not is_configured():
+        raise StorageError("Cloudinary is not configured")
+    if len(data) > settings.storage_max_upload_mb * 1024 * 1024:
+        raise StorageError(f"File larger than {settings.storage_max_upload_mb} MB")
+
+    params = {
+        "folder": folder or settings.cloudinary_folder,
+        "timestamp": str(int(time.time())),
+    }
+    params["signature"] = _signature(params)
+    endpoint = f"https://api.cloudinary.com/v1_1/{settings.cloudinary_cloud_name}/auto/upload"
+
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            response = await client.post(
+                endpoint,
+                data={**params, "api_key": settings.cloudinary_api_key},
+                files={"file": (filename, data, content_type)},
+            )
+    except httpx.HTTPError as exc:
+        raise StorageError(f"upload failed: {exc}") from exc
+
+    if response.status_code >= 400:
+        raise StorageError(f"cloudinary {response.status_code}: {response.text[:200]}")
+
+    payload = response.json()
+    return StoredAsset(
+        public_id=payload["public_id"],
+        url=payload.get("secure_url") or payload.get("url", ""),
+        width=payload.get("width"),
+        height=payload.get("height"),
+    )
+
+
 async def upload_from_url(source_url: str, *, folder: str | None = None) -> StoredAsset:
     """Remote fetch-and-store. Cloudinary pulls the file, so we never proxy bytes."""
     if not is_configured():
