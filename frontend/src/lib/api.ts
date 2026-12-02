@@ -36,7 +36,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   const payload = text ? safeJson(text) : null
 
   if (!response.ok) {
-    const error = payload?.error ?? {}
+    // FastAPI wraps HTTPException payloads in `detail`; accept both shapes so a
+    // hand-raised response and a validation error read the same to the UI
+    const error = payload?.detail?.error ?? payload?.error ?? {}
     throw new ApiError(
       response.status,
       error.code ?? 'request_failed',
