@@ -28,26 +28,38 @@ what to do next — no guessing.
 
 Test suite: **68 passing**. Lint: **clean**.
 
+## Closed since the first handoff
+
+| Item | How |
+| --- | --- |
+| AI model choice persistence | `ai_settings` table, read at call time by capture and chat |
+| Manual kanban ordering | `position` column + `PUT /pipeline/reorder`, dnd-kit UI |
+| Calendar write actions | FullCalendar `eventDrop` → `PATCH /content/{id}` |
+| Reminders / digest | `app/jobs/reminder.py`, enqueued once per day by the worker |
+| Search | ranked `tsvector` + trigram fallback, Qdrant-ready flag |
+| Music enrichment | `app/jobs/enrich_music.py` via `JobKind.ai_enrich` |
+| Note attachments | Cloudinary `upload_bytes` + upload/delete endpoints + editor UI |
+| Analytics | `/analytics` endpoint and page (KPIs, weekly bars, stage funnel) |
+| PWA | `vite-plugin-pwa`, manifest, icons, cached fonts and thumbnails |
+| Frontend tests | vitest + testing-library, 20 tests, wired into CI |
+| Rich text notes | Lexical editor, HTML stored beside a plain-text excerpt |
+
 ## What is not finished
 
-1. **Instrumentation of the AI panel** — the catalogue is read-only. Choosing a default
-   model from the UI does not persist: `POST /ai/settings` returns values but routing still
-   reads `.env`. Fix by adding an `ai_settings` row per user and reading it in
-   `app/ai/client.py` and `app/ai/agent.py`.
-2. **Kanban ordering** — columns sort by priority then `updated_at`. There is no manual
-   position column, so a drag reorders by time, not by intent.
-3. **Calendar write actions** — the calendar renders but dragging a chip to reschedule is
-   not implemented (`PATCH /content/{id}` already supports `scheduled_for`).
-4. **Reminders / digests** — no `reminder` job handler yet; `JobKind.reminder` exists.
-5. **Semantic search** — `/search` is `ILIKE`. Qdrant is not wired.
-6. **Music enrichment** — tracks are stored with manual fields; no AI metadata extraction.
-7. **Note attachments** — table exists, upload endpoint does not.
-8. **Rate-limit reality** — free OpenRouter models return 429 often and answer in 30–50 s.
-   The fallback chain hides most of it, but a paid key will feel much better.
-9. **Instagram cookies expire.** `backend/secrets/instagram-cookies.txt` is git-ignored and
-   must be re-exported periodically:
+1. **Semantic re-ranking** — the Qdrant path exists as a flag (`SEMANTIC_SEARCH_ENABLED`)
+   but there is no client, no embedding calls, and no collection bootstrap. Ranked Postgres
+   search is what actually runs.
+2. **Analytics ingestion from Instagram/YouTube** — deliberately deferred; needs OAuth app
+   review. Stats are pipeline maths only.
+3. **Bulk actions in the UI** — the API supports per-item moves; multi-select is missing.
+4. **Duplicate merge** — duplicates are refused with a 409 and a link, but two cards cannot
+   be merged with their notes and targets combined.
+5. **Templates, hook library, repurposing** — suggested, not built.
+6. **Rate-limit reality** — free OpenRouter models return 429 often and answer in 30–50 s.
+   The fallback chain hides most of it, but a paid key feels much better.
+7. **Instagram cookies expire.** `backend/secrets/instagram-cookies.txt` is git-ignored:
    `yt-dlp --cookies-from-browser chrome --cookies backend/secrets/instagram-cookies.txt --skip-download <reel-url>`
-   The UI shows `Instagram session expired` on the card when this happens.
+   The card shows `Instagram session expired` when this happens.
 
 ## How to run it
 
