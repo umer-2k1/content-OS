@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { mainNav } from '@/lib/nav'
 import { useTheme } from '@/lib/theme'
 import { Button } from '@/components/ui/button'
+import { SearchCommand } from '@/components/search-command'
 import { AuthGate } from '@/features/auth/auth-gate'
 
 /**
@@ -19,6 +20,7 @@ const BreadcrumbContext = createContext<{
 
 export function AppShell() {
   const [label, setLabel] = useState<string | null>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   // the label belongs to the page, so it is cleared whenever the route changes
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -29,7 +31,7 @@ export function AppShell() {
   return (
     <AuthGate>
       <BreadcrumbContext.Provider value={value}>
-        <ShellBody />
+        <ShellBody searchOpen={searchOpen} onSearchOpenChange={setSearchOpen} />
       </BreadcrumbContext.Provider>
     </AuthGate>
   )
@@ -43,7 +45,13 @@ export function useBreadcrumbLabel(label: string | null | undefined): void {
   }, [label, setLabel])
 }
 
-function ShellBody() {
+function ShellBody({
+  searchOpen,
+  onSearchOpenChange,
+}: {
+  searchOpen: boolean
+  onSearchOpenChange: (open: boolean) => void
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { theme, toggleTheme } = useTheme()
 
@@ -119,11 +127,16 @@ function ShellBody() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden h-8 w-56 items-center gap-2 rounded-lg border border-line bg-panel-2 px-2.5 text-[12px] text-muted md:flex">
+            <button
+              type="button"
+              onClick={() => onSearchOpenChange(true)}
+              className="hidden h-8 w-56 items-center gap-2 rounded-lg border border-line bg-panel-2 px-2.5 text-[12px] text-muted hover:text-foreground md:flex"
+              aria-label="Search everything"
+            >
               <Search className="h-3.5 w-3.5" aria-hidden />
               Search everything…
               <kbd className="ml-auto rounded border border-line px-1 text-[10px]">⌘K</kbd>
-            </div>
+            </button>
             <Button size="sm">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Add
@@ -152,6 +165,8 @@ function ShellBody() {
             <Outlet />
           </div>
         </main>
+
+        <SearchCommand open={searchOpen} onOpenChange={onSearchOpenChange} />
 
         {/* Mobile bottom bar */}
         <nav
