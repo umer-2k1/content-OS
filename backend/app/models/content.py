@@ -11,6 +11,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    Computed,
     DateTime,
     Enum,
     ForeignKey,
@@ -21,7 +22,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -140,6 +141,16 @@ class ContentItem(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+    # generated column, mirrored from the migration; read-only in the ORM
+    search_vector: Mapped[str | None] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(caption, '') || ' ' || "
+            "coalesce(summary, '') || ' ' || coalesce(notes, '') || ' ' || coalesce(creator_name, ''))",
+            persisted=True,
+        ),
+    )
 
     stage_events: Mapped[list[ContentStageEvent]] = relationship(
         back_populates="content_item", cascade="all, delete-orphan", order_by="ContentStageEvent.created_at.desc()"

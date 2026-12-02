@@ -11,9 +11,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import get_session
 from app.core.deps import AuthContext, get_auth_context
 from app.models.content import ContentItem
-from app.models.creator import Creator
-from app.models.music import MusicTrack
-from app.models.note import Note
 from app.schemas.content import ContentOut
 
 router = APIRouter()
@@ -57,83 +54,3 @@ async def calendar(
             days.setdefault(key, []).append({**payload, "calendar_kind": label})
 
     return {"from": start.date().isoformat(), "to": end.date().isoformat(), "days": days}
-
-
-@router.get("/search")
-async def search(
-    q: str = Query(min_length=1, max_length=120),
-    types: str = Query(default="content,music,creators,notes"),
-    limit: int = Query(default=8, ge=1, le=30),
-    context: AuthContext = Depends(get_auth_context),
-    db: AsyncSession = Depends(get_session),
-) -> dict:
-    pattern = f"%{q.strip()}%"
-    wanted = {part.strip() for part in types.split(",") if part.strip()}
-    user_id = context.user.id
-    result: dict[str, list[dict]] = {}
-
-    if "content" in wanted:
-        rows = (
-            await db.scalars(
-                select(ContentItem)
-                .where(
-                    ContentItem.user_id == user_id,
-                    ContentItem.deleted_at.is_(None),
-                    or_(
-                        ContentItem.title.ilike(pattern),
-                        ContentItem.caption.ilike(pattern),
-                        ContentItem.summary.ilike(pattern),
-                        ContentItem.creator_name.ilike(pattern),
-                    ),
-                )
-                .limit(limit)
-            )
-        ).all()
-        result["content"] = [
-            {"id": str(row.id), "title": row.title, "platform": row.source_platform.value}
-            for row in rows
-        ]
-
-    if "music" in wanted:
-        rows = (
-            await db.scalars(
-                select(MusicTrack)
-                .where(
-                    MusicTrack.user_id == user_id,
-                    MusicTrack.deleted_at.is_(None),
-                    or_(MusicTrack.title.ilike(pattern), MusicTrack.artist.ilike(pattern)),
-                )
-                .limit(limit)
-            )
-        ).all()
-        result["music"] = [{"id": str(row.id), "title": row.title, "artist": row.artist} for row in rows]
-
-    if "creators" in wanted:
-        rows = (
-            await db.scalars(
-                select(Creator)
-                .where(
-                    Creator.user_id == user_id,
-                    Creator.deleted_at.is_(None),
-                    or_(Creator.name.ilike(pattern), Creator.niche.ilike(pattern)),
-                )
-                .limit(limit)
-            )
-        ).all()
-        result["creators"] = [{"id": str(row.id), "title": row.name, "niche": row.niche} for row in rows]
-
-    if "notes" in wanted:
-        rows = (
-            await db.scalars(
-                select(Note)
-                .where(
-                    Note.user_id == user_id,
-                    Note.deleted_at.is_(None),
-                    or_(Note.title.ilike(pattern), Note.body_md.ilike(pattern)),
-                )
-                .limit(limit)
-            )
-        ).all()
-        result["notes"] = [{"id": str(row.id), "title": row.title, "category": row.category} for row in rows]
-
-    return {**result, "took_ms": 0}

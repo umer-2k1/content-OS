@@ -62,6 +62,12 @@ class Settings(BaseSettings):
     ai_request_timeout_seconds: int = 45
     ai_model_fallbacks: str = ""
 
+    # Vector search (optional; ranked Postgres search is used without it)
+    qdrant_url: str = ""
+    qdrant_api_key: str = ""
+    qdrant_collection: str = "content_os_library"
+    semantic_search_enabled: bool = False
+
     # Storage
     storage_provider: Literal["cloudinary", "s3", "r2"] = "cloudinary"
     storage_max_upload_mb: int = 10

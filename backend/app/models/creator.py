@@ -5,8 +5,16 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import (
+    Computed,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.dialects.postgresql import TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -26,12 +34,22 @@ class Creator(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     notes: Mapped[str | None] = mapped_column(Text)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    search_vector: Mapped[str | None] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "to_tsvector('simple', coalesce(name, '') || ' ' || coalesce(niche, '') || ' ' || "
+            "coalesce(notes, ''))",
+            persisted=True,
+        ),
+    )
+
     profiles: Mapped[list[CreatorProfile]] = relationship(
         back_populates="creator", cascade="all, delete-orphan", lazy="selectin"
     )
 
 
 class CreatorProfile(Base, UUIDPrimaryKeyMixin):
+
     __tablename__ = "creator_profiles"
     __table_args__ = (
         UniqueConstraint("creator_id", "platform", "handle", name="uq_creator_profile"),

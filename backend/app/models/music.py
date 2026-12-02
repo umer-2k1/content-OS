@@ -6,6 +6,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    Computed,
     DateTime,
     ForeignKey,
     Index,
@@ -15,7 +16,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -50,10 +51,20 @@ class MusicTrack(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     ai_state: Mapped[ProcessingState] = mapped_column(
         String(20), nullable=False, default="pending"
     )
+    search_vector: Mapped[str | None] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(artist, '') || ' ' || "
+            "coalesce(usage_notes, ''))",
+            persisted=True,
+        ),
+    )
+
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ContentMusic(Base, UUIDPrimaryKeyMixin):
+
     __tablename__ = "content_music"
     __table_args__ = (
         UniqueConstraint("content_item_id", "music_track_id", name="uq_content_music"),
