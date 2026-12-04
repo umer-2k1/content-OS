@@ -273,17 +273,24 @@ async def register_webhook() -> dict:
 
 @router.get("/status")
 async def status_endpoint() -> dict:
-    if not telegram.is_configured():
-        return {"configured": False, "allowed_chats": len(settings.allowed_chat_ids)}
+    """Never blocks the settings page: a blocked network reports unreachable in seconds."""
+    base = {
+        "configured": telegram.is_configured(),
+        "allowed_chats": len(settings.allowed_chat_ids),
+        "webhook_url": settings.telegram_public_webhook_url
+        or f"{settings.app_base_url}/api/v1/telegram/webhook",
+    }
+    if not base["configured"]:
+        return base
+
     try:
-        me = await telegram.get_me()
-        return {
-            "configured": True,
-            "bot": me.get("result", {}).get("username"),
-            "allowed_chats": len(settings.allowed_chat_ids),
-        }
+        me = await telegram.get_me(timeout=4)
     except telegram.TelegramError as exc:
-        return {"configured": True, "reachable": False, "error": str(exc)[:200]}
+        return {**base, "reachable": False, "error": str(exc)[:160]}
+    except Exception as exc:  # timeout, DNS, proxy failure
+        return {**base, "reachable": False, "error": f"{type(exc).__name__}: {exc}"[:160]}
+
+    return {**base, "reachable": True, "bot": me.get("result", {}).get("username")}
 
 
 async def _converse(chat_id: int, text: str, message_id: int | None) -> None:

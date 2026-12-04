@@ -23,7 +23,14 @@ def is_configured() -> bool:
 
 
 def _endpoint(method: str) -> str:
-    return f"https://api.telegram.org/bot{settings.telegram_bot_token}/{method}"
+    base = (settings.telegram_api_base or "https://api.telegram.org").rstrip("/")
+    return f"{base}/bot{settings.telegram_bot_token}/{method}"
+
+
+def _client(timeout: float) -> httpx.AsyncClient:
+    """Honours an optional proxy so the bot works on networks that block Telegram."""
+    proxy = settings.telegram_proxy_url or None
+    return httpx.AsyncClient(timeout=timeout, proxy=proxy)
 
 
 async def call(method: str, payload: dict[str, Any], *, timeout: float = 15) -> dict:
@@ -32,7 +39,7 @@ async def call(method: str, payload: dict[str, Any], *, timeout: float = 15) -> 
         raise TelegramError("Telegram is not configured")
 
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with _client(timeout) as client:
             response = await client.post(_endpoint(method), json=payload)
     except httpx.HTTPError as exc:
         raise TelegramError(f"transport: {exc}") from exc
@@ -103,8 +110,9 @@ async def set_webhook(url: str, secret: str) -> dict:
     )
 
 
-async def get_me() -> dict:
-    return await call("getMe", {})
+async def get_me(timeout: float = 6) -> dict:
+    """Short timeout on purpose: a blocked network must fail fast, not hang a page."""
+    return await call("getMe", {}, timeout=timeout)
 
 
 _MD_BOLD = re.compile(r"\*\*(.+?)\*\*", re.S)

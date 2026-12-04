@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     telegram_webhook_secret: str = ""
     telegram_allowed_chat_ids: str = ""
     telegram_public_webhook_url: str = ""
+    # override only for self-hosted Bot API servers
+    telegram_api_base: str = "https://api.telegram.org"
+    # e.g. http://127.0.0.1:8080 when the network blocks api.telegram.org
+    telegram_proxy_url: str = ""
 
     # AI
     openrouter_api_key: str = ""
