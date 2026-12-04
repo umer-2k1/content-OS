@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "corepack enable && cd frontend && pnpm install --no-frozen-lockfile && pnpm run build",
+  "buildCommand": "cd frontend && npm install --no-package-lock --no-audit --no-fund && npm run build",
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.py": {
