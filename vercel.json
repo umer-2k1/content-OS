@@ -17,5 +17,6 @@
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "installCommand": "uv pip install --system -r requirements.txt"
 }
