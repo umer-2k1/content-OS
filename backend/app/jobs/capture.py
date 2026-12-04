@@ -17,6 +17,7 @@ from app.integrations.storage import cloudinary
 from app.models.content import ContentItem, ProcessingState
 from app.models.job import ProcessingJob
 from app.services.ai_models import capture_model_for
+from app.services.secrets_store import instagram_cookies_path
 
 log = get_logger(__name__)
 
@@ -34,8 +35,11 @@ async def run_capture(db: AsyncSession, job: ProcessingJob) -> None:
     await db.commit()
 
     # 1. metadata. Blocking extractor runs off the event loop.
+    cookies = await instagram_cookies_path(db)
     try:
-        media = await asyncio.to_thread(fetch, item.source_url, platform=item.source_platform.value)
+        media = await asyncio.to_thread(
+            fetch, item.source_url, platform=item.source_platform.value, cookies_path=cookies
+        )
     except ScrapeError as exc:
         item.processing = ProcessingState.failed
         item.processing_error = (

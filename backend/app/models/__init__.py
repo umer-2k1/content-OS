@@ -5,6 +5,7 @@ table defined in another module, and the first flush fails at runtime.
 """
 
 from app.models.ai_settings import AISettings
+from app.models.app_config import AppConfig
 from app.models.base import Base
 from app.models.content import ContentItem, ContentStage, ContentStageEvent, Priority
 from app.models.conversation import AIMessage
@@ -18,6 +19,7 @@ from app.models.user import Session, User
 
 __all__ = [
     "AIMessage",
+    "AppConfig",
     "AISettings",
     "Base",
     "ContentItem",

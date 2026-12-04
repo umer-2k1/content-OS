@@ -28,6 +28,7 @@ ignore = [
   "UP042",    # str+Enum is deliberate here: values must serialise as plain strings
   "SIM105",   # explicit try/except is clearer than contextlib.suppress in hot paths
   "ASYNC109", # our own timeout argument mirrors httpx's API
+  "ASYNC240", # a stat() on one local temp file is cheaper than a thread hop
 ]
 
 [tool.mypy]

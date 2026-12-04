@@ -8,6 +8,8 @@ recognisable failure so the app can ask the owner to refresh the session.
 
 from __future__ import annotations
 
+import base64
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -46,10 +48,25 @@ def _cookie_path() -> Path | None:
         path = anchor / raw
         if path.exists():
             return path
+
+    # Hosted deployments cannot ship the file; it arrives as a base64 secret and is
+    # written to a private temp file once per process.
+    encoded = getattr(settings, "instagram_cookies_b64", "") or ""
+    if encoded:
+        target = Path(tempfile.gettempdir()) / "content-os-instagram-cookies.txt"
+        if not target.exists():
+            try:
+                target.write_bytes(base64.b64decode(encoded))
+                target.chmod(0o600)
+            except Exception as exc:  # a bad secret must not crash the worker
+                log.warning("scraper.cookie_decode_failed", error=str(exc)[:120])
+                return None
+        return target
+
     return None
 
 
-def _ydl_options() -> dict[str, Any]:
+def _ydl_options(cookies_path: Path | None = None) -> dict[str, Any]:
     options: dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
@@ -61,13 +78,13 @@ def _ydl_options() -> dict[str, Any]:
         # metadata only: a missing downloadable format is not a failure
         "ignore_no_formats_error": True,
     }
-    cookies = _cookie_path()
+    cookies = cookies_path or _cookie_path()
     if cookies is not None:
         options["cookiefile"] = str(cookies)
     return options
 
 
-def fetch(url: str, *, platform: str | None = None) -> ScrapedMedia:
+def fetch(url: str, *, platform: str | None = None, cookies_path: Path | None = None) -> ScrapedMedia:
     """Blocking fetch. Callers run this in a worker thread, never inside a request."""
     try:
         import yt_dlp  # imported lazily so the API boots without it
@@ -75,7 +92,7 @@ def fetch(url: str, *, platform: str | None = None) -> ScrapedMedia:
         raise ScrapeError("yt-dlp is not installed") from exc
 
     try:
-        with yt_dlp.YoutubeDL(_ydl_options()) as ydl:
+        with yt_dlp.YoutubeDL(_ydl_options(cookies_path)) as ydl:
             info = ydl.extract_info(url, download=False)
     except Exception as exc:
         message = str(exc)
