@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.agent import handle_message
 from app.core.config import settings
 from app.core.db import SessionLocal, get_session
+from app.core.deps import AuthContext, get_auth_context
 from app.core.logging import get_logger
 from app.integrations.telegram import client as telegram
 from app.integrations.telegram.card import CardContent, build_card
@@ -148,6 +149,10 @@ async def _handle_callback(callback: dict, db: AsyncSession) -> None:
         item.processing = content_service.ProcessingState.pending
         item.processing_error = None
         await db.commit()
+        if settings.capture_sync:
+            await telegram.answer_callback(callback_id, "Retrying")
+            await _capture_and_reply(int(chat_id), item.id)
+            return
         await job_service.enqueue(
             db, kind=JobKind.capture, user_id=user.id, entity_type="content", entity_id=item.id
         )
@@ -267,7 +272,7 @@ async def _capture_and_reply(chat_id: int, item_id: uuid.UUID) -> None:
 
 
 @router.post("/webhook/register")
-async def register_webhook() -> dict:
+async def register_webhook(context: AuthContext = Depends(get_auth_context)) -> dict:
     url = settings.telegram_public_webhook_url or f"{settings.app_base_url}/api/v1/telegram/webhook"
     result = await telegram.set_webhook(url, settings.telegram_webhook_secret)
     log.info("telegram.webhook_registered", url=url)
