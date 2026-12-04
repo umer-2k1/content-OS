@@ -1,0 +1,14 @@
+frontend/node_modules
+frontend/dist
+backend/.venv
+backend/secrets
+backend/tests
+mockups
+docs
+web
+insta-reel
+ai-genesis-kit
+.github
+*.md
+.env
+.DS_Store

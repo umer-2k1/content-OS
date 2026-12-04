@@ -91,6 +91,8 @@ class Settings(BaseSettings):
 
     # Worker
     worker_enabled: bool = True
+    # serverless hosts have no worker: do the work inside the request instead
+    capture_sync: bool = False
     worker_concurrency: int = 2
     worker_poll_interval_seconds: int = 3
     job_max_attempts: int = 3

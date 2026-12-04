@@ -107,6 +107,9 @@ async def webhook(
 
     if callback:
         await _handle_callback(callback, db)
+    elif text and settings.capture_sync:
+        # no worker on this host: finish before the response, or the work is frozen
+        await _handle_message_text(int(chat_id), text, message.get("message_id"))
     elif text:
         background.add_task(_handle_message_text, int(chat_id), text, message.get("message_id"))
     return {"ok": True}
