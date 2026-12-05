@@ -17,15 +17,29 @@ interface Track {
   personal_rating: number | null
 }
 
+interface Category {
+  slug: string
+  label: string
+  description: string
+  examples: string
+  count: number
+}
+
 export function MusicPage() {
   const queryClient = useQueryClient()
   const [url, setUrl] = useState('')
   const [title, setTitle] = useState('')
   const [adding, setAdding] = useState(false)
+  const [category, setCategory] = useState<string | null>(null)
+
+  const categories = useQuery({
+    queryKey: ['music', 'categories'],
+    queryFn: () => apiFetch<Category[]>('/music/categories'),
+  })
 
   const tracks = useQuery({
-    queryKey: ['music'],
-    queryFn: () => apiFetch<Track[]>('/music'),
+    queryKey: ['music', category],
+    queryFn: () => apiFetch<Track[]>(`/music${category ? `?category=${category}` : ''}`),
   })
 
   const create = useMutation({
@@ -46,6 +60,7 @@ export function MusicPage() {
   })
 
   const items = useMemo(() => tracks.data ?? [], [tracks.data])
+  const activeCategory = categories.data?.find((entry) => entry.slug === category)
 
   return (
     <div className="space-y-4">
@@ -90,6 +105,43 @@ export function MusicPage() {
         </form>
       ) : null}
 
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setCategory(null)}
+          className={cn(
+            'rounded-full px-2.5 py-1 text-[11px] transition-colors',
+            category === null ? 'bg-foreground/10 text-foreground' : 'border border-line text-muted hover:text-foreground',
+          )}
+        >
+          All
+        </button>
+        {(categories.data ?? []).map((entry) => (
+          <button
+            key={entry.slug}
+            type="button"
+            onClick={() => setCategory(entry.slug === category ? null : entry.slug)}
+            title={entry.description}
+            className={cn(
+              'rounded-full px-2.5 py-1 text-[11px] transition-colors',
+              category === entry.slug
+                ? 'bg-foreground/10 text-foreground'
+                : 'border border-line text-muted hover:text-foreground',
+              entry.count === 0 && 'opacity-45',
+            )}
+          >
+            {entry.label}
+            <span className="t-num ml-1 text-[10px] text-muted">{entry.count}</span>
+          </button>
+        ))}
+      </div>
+
+      {activeCategory ? (
+        <p className="t-meta">
+          {activeCategory.description} · e.g. {activeCategory.examples}
+        </p>
+      ) : null}
+
       {items.length === 0 ? (
         <div className="rounded-[var(--radius-card)] border border-dashed border-line p-10 text-center text-[13px] text-muted">
           No tracks yet. Add the ones you actually reuse, with a note on how to use them.
@@ -116,8 +168,9 @@ export function MusicPage() {
                     />
                   </button>
                 </div>
-                <p className="text-[11px] text-muted">
+                <p className="text-[11px] capitalize text-muted">
                   {track.artist ?? 'Unknown artist'}
+                  {track.genre ? ` · ${track.genre}` : ''}
                   {track.mood ? ` · ${track.mood}` : ''}
                 </p>
                 {track.usage_notes ? (
