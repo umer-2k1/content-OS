@@ -290,7 +290,15 @@ async def _chat(messages: list[dict], tools: list[dict], model: str) -> dict:
                 response = await client.post(
                     f"{base_url.rstrip('/')}/chat/completions",
                     json=body,
-                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                    headers={
+                        "Authorization": f"Bearer {api_key}",
+                        "Content-Type": "application/json",
+                        **(
+                            {"x-opencode-session": settings.ai_session_id}
+                            if name == "custom"
+                            else {}
+                        ),
+                    },
                 )
             if response.status_code >= 400:
                 last_error = f"{name}: HTTP {response.status_code} {response.text[:160]}"

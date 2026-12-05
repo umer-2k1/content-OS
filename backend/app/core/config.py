@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     default_embed_model: str = ""
     ai_request_timeout_seconds: int = 45
     ai_model_fallbacks: str = ""
+    # comma-separated provider order, e.g. "custom,openrouter,deepseek"
+    ai_provider_order: str = "openrouter,deepseek,custom"
+    # the Go gateway routes per session; any stable id works
+    ai_session_id: str = "content-os"
 
     # Vector search (optional; ranked Postgres search is used without it)
     qdrant_url: str = ""

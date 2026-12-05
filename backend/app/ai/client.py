@@ -42,15 +42,35 @@ def _providers() -> list[tuple[str, str, str]]:
         chain.append(("deepseek", settings.deepseek_base_url, settings.deepseek_api_key))
     if settings.custom_ai_base_url and settings.custom_ai_api_key:
         chain.append(("custom", settings.custom_ai_base_url, settings.custom_ai_api_key))
+
+    order = [name.strip() for name in settings.ai_provider_order.split(",") if name.strip()]
+    if order:
+        rank = {name: index for index, name in enumerate(order)}
+        chain.sort(key=lambda entry: rank.get(entry[0], len(rank)))
     return chain
 
 
+# prefixes people put on model ids to say which provider serves them
+MODEL_PREFIXES = ("openrouter/", "opencode-go/", "opencode/", "custom/", "deepseek/")
+
+
 def model_for(provider: str, model: str) -> str:
-    """Strips a 'openrouter/' style prefix; the provider decides the routing."""
-    if "/" in model and model.split("/", 1)[0] == provider:
-        return model.split("/", 1)[1]
-    if model.startswith("openrouter/"):
-        return model.removeprefix("openrouter/")
+    """Returns the bare model id the endpoint expects.
+
+    A stored id may carry a provider prefix. The chain can be reordered, so the prefix is
+    stripped for any known provider, not only the one being called.
+    """
+    for prefix in (f"{provider}/", *MODEL_PREFIXES):
+        if model.startswith(prefix):
+            model = model[len(prefix) :]
+            break
+
+    # OpenRouter wants vendor/model. A bare id from another provider is best guessed
+    # from its first token ("deepseek-v4.1-flash" -> "deepseek/deepseek-v4.1-flash").
+    if provider == "openrouter" and "/" not in model:
+        vendor = model.split("-")[0]
+        if vendor:
+            return f"{vendor}/{model}"
     return model
 
 
@@ -101,6 +121,11 @@ async def complete(
                         "Content-Type": "application/json",
                         "HTTP-Referer": settings.app_base_url,
                         "X-Title": settings.app_name,
+                        **(
+                            {"x-opencode-session": settings.ai_session_id}
+                            if name == "custom"
+                            else {}
+                        ),
                     },
                 )
         except httpx.HTTPError as exc:

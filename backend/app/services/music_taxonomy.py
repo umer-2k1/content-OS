@@ -93,6 +93,15 @@ def normalise(value: str | None) -> str | None:
     """
     if not value:
         return None
+    # a model may answer "instrumental, upbeat" — take the first usable category
+    for part in value.replace("/", ",").split(","):
+        slug = _one(part)
+        if slug:
+            return slug
+    return None
+
+
+def _one(value: str) -> str | None:
     cleaned = value.strip().lower().replace("_", "-").replace(" ", "-")
     aliases = {
         "lofi": "lo-fi",
