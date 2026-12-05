@@ -13,6 +13,7 @@ from app.core.logging import get_logger
 from app.models.job import ProcessingJob
 from app.models.music import MusicTrack
 from app.services.ai_models import capture_model_for
+from app.services.music_taxonomy import PROMPT_HINT, normalise
 
 log = get_logger(__name__)
 
@@ -27,7 +28,7 @@ Return JSON with exactly these keys:
 {{
   "title": "track title",
   "artist": "artist name",
-  "genre": "one or two words",
+  "genre": "one category. {categories}",
   "mood": "one or two words, e.g. cinematic, lo-fi, energetic",
   "usage_notes": "one sentence on where this works in a video"
 }}"""
@@ -43,7 +44,10 @@ async def run_music_enrich(db: AsyncSession, job: ProcessingJob) -> None:
 
     model = await capture_model_for(db, track.user_id)
     prompt = PROMPT.format(
-        title=track.title, artist=track.artist or "unknown", url=track.source_url or "none"
+        title=track.title,
+        artist=track.artist or "unknown",
+        url=track.source_url or "none",
+        categories=PROMPT_HINT,
     )
 
     try:
@@ -65,7 +69,7 @@ async def run_music_enrich(db: AsyncSession, job: ProcessingJob) -> None:
     if payload.get("artist"):
         track.artist = str(payload["artist"])[:200]
     if payload.get("genre"):
-        track.genre = str(payload["genre"])[:80]
+        track.genre = normalise(str(payload["genre"])) or str(payload["genre"])[:80]
     if payload.get("mood"):
         track.mood = str(payload["mood"])[:80]
     if payload.get("usage_notes") and not track.usage_notes:

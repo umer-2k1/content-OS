@@ -20,6 +20,7 @@ from app.models.job import JobKind
 from app.models.music import MusicTrack
 from app.models.note import Note, NoteAttachment, NoteLink
 from app.services import jobs as job_service
+from app.services.music_taxonomy import CATEGORIES, normalise
 from app.services.urls import parse_url
 
 router = APIRouter()
@@ -60,10 +61,50 @@ class TrackOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class CategoryOut(BaseModel):
+    slug: str
+    label: str
+    description: str
+    examples: str
+    count: int = 0
+
+
+@router.get("/music/categories", response_model=list[CategoryOut])
+async def list_categories(
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> list[CategoryOut]:
+    """The category list, with how many tracks each one holds."""
+    rows = (
+        await db.scalars(
+            select(MusicTrack.genre).where(
+                MusicTrack.user_id == context.user.id, MusicTrack.deleted_at.is_(None)
+            )
+        )
+    ).all()
+    counts: dict[str, int] = {}
+    for genre in rows:
+        slug = normalise(genre)
+        if slug:
+            counts[slug] = counts.get(slug, 0) + 1
+
+    return [
+        CategoryOut(
+            slug=category.slug,
+            label=category.label,
+            description=category.description,
+            examples=category.examples,
+            count=counts.get(category.slug, 0),
+        )
+        for category in CATEGORIES
+    ]
+
+
 @router.get("/music", response_model=list[TrackOut])
 async def list_tracks(
     q: str | None = Query(default=None, max_length=120),
     mood: str | None = None,
+    category: str | None = None,
     favorite: bool | None = None,
     context: AuthContext = Depends(get_auth_context),
     db: AsyncSession = Depends(get_session),
@@ -76,6 +117,9 @@ async def list_tracks(
         stmt = stmt.where(or_(MusicTrack.title.ilike(pattern), MusicTrack.artist.ilike(pattern)))
     if mood:
         stmt = stmt.where(MusicTrack.mood == mood)
+    if category:
+        slug = normalise(category) or category
+        stmt = stmt.where(MusicTrack.genre == slug)
     if favorite is not None:
         stmt = stmt.where(MusicTrack.is_favorite == favorite)
     rows = (await db.scalars(stmt.order_by(MusicTrack.created_at.desc()))).all()
@@ -105,7 +149,7 @@ async def create_track(
         user_id=context.user.id,
         title=(title or "Untitled track")[:200],
         artist=payload.artist,
-        genre=payload.genre,
+        genre=normalise(payload.genre) or payload.genre,
         mood=payload.mood,
         usage_notes=payload.usage_notes,
         source_url=payload.url,
