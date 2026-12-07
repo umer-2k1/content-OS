@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { RefreshCw, Search, Sparkles } from 'lucide-react'
+import { Loader2, RefreshCw, Search, Sparkles } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
@@ -36,6 +36,18 @@ export function AiPage() {
     mutationFn: ({ field, model }: { field: 'default_chat_model' | 'default_capture_model'; model: string }) =>
       apiFetch<unknown>('/ai/settings', { method: 'POST', body: { [field]: model } }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ai', 'status'] }),
+  })
+
+  const [testResult, setTestResult] = useState<{ ok: boolean; provider?: string | null; model?: string | null; reply?: string | null; error?: string | null } | null>(null)
+
+  const test = useMutation({
+    mutationFn: () =>
+      apiFetch<{ ok: boolean; provider?: string | null; model?: string | null; reply?: string | null; error?: string | null }>(
+        '/ai/test',
+        { method: 'POST' },
+      ),
+    onSuccess: (data) => setTestResult(data),
+    onError: () => setTestResult({ ok: false, error: 'request failed' }),
   })
 
   const status = useQuery({
@@ -80,6 +92,23 @@ export function AiPage() {
             </div>
           </div>
         ))}
+      </section>
+
+      <section className="flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] border border-line bg-panel p-4">
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-muted">Connectivity</p>
+          <p className="mt-1 text-[12px]">
+            {testResult
+              ? testResult.ok
+                ? `${testResult.provider} · ${testResult.model} · "${testResult.reply}"`
+                : `failed: ${testResult.error}`
+              : 'not tested yet'}
+          </p>
+        </div>
+        <Button size="sm" className="ml-auto" onClick={() => test.mutate()} disabled={test.isPending}>
+          {test.isPending ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden /> : null}
+          Test the AI
+        </Button>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2">

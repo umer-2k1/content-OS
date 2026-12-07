@@ -42,6 +42,12 @@ async def _fetch_models(provider: str) -> list[dict]:
     if provider == "openrouter" and settings.openrouter_api_key:
         url = f"{settings.openrouter_base_url.rstrip('/')}/models"
         headers = {"Authorization": f"Bearer {settings.openrouter_api_key}"}
+    elif provider == "custom" and settings.custom_ai_base_url and settings.custom_ai_api_key:
+        url = f"{settings.custom_ai_base_url.rstrip('/')}/models"
+        headers = {
+            "Authorization": f"Bearer {settings.custom_ai_api_key}",
+            "x-opencode-session": settings.ai_session_id,
+        }
     else:
         return []
 
@@ -109,6 +115,8 @@ async def list_models(
     context: AuthContext = Depends(get_auth_context),
 ) -> dict:
     models = await _fetch_models("openrouter")
+    if settings.custom_ai_base_url and settings.custom_ai_api_key:
+        models = [*models, *(await _fetch_models("custom"))]
     if not models:
         return {"items": [], "total": 0, "note": "No provider is reachable. Check your API key."}
 
@@ -122,6 +130,29 @@ async def list_models(
         filtered = [m for m in filtered if m["supports_tools"]]
 
     return {"items": filtered[:limit], "total": len(filtered)}
+
+
+class AiTestOut(BaseModel):
+    ok: bool
+    provider: str | None = None
+    model: str | None = None
+    reply: str | None = None
+    error: str | None = None
+
+
+@router.post("/test", response_model=AiTestOut)
+async def test_provider(
+    context: AuthContext = Depends(get_auth_context),
+    db: AsyncSession = Depends(get_session),
+) -> AiTestOut:
+    """One tiny completion, through the same chain the app uses."""
+    from app.ai.client import AIUnavailable, complete
+
+    try:
+        result = await complete(prompt="Reply with the single word: ok", model=settings.default_chat_model, temperature=0)
+    except AIUnavailable as exc:
+        return AiTestOut(ok=False, error=str(exc)[:200])
+    return AiTestOut(ok=True, provider=result.provider, model=result.model, reply=result.content[:80])
 
 
 @router.post("/settings")
