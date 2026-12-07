@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Instagram, Plus, Twitter, Youtube } from 'lucide-react'
+import { Instagram, Link2, Plus, Twitter, Youtube } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Tabs } from '@/components/ui/tabs'
@@ -28,7 +28,7 @@ const ICONS: Record<Platform, React.ComponentType<{ className?: string }>> = {
   youtube: Youtube,
   twitter: Twitter,
   tiktok: Instagram,
-  other: Instagram,
+  other: Link2,
 }
 
 export function CreatorsPage() {
@@ -41,10 +41,17 @@ export function CreatorsPage() {
   const [niche, setNiche] = useState('')
 
   const creators = useQuery({
-    queryKey: ['creators', filter],
-    queryFn: () =>
-      apiFetch<Creator[]>(`/creators${filter === 'all' ? '' : `?platform=${filter}`}`),
+    queryKey: ['creators', 'all'],
+    queryFn: () => apiFetch<Creator[]>('/creators'),
   })
+
+  const all = creators.data ?? []
+  const countFor = (platform: Platform) =>
+    all.filter((creator) => creator.profiles.some((profile) => profile.platform === platform)).length
+  const items =
+    filter === 'all'
+      ? all
+      : all.filter((creator) => creator.profiles.some((profile) => profile.platform === filter))
 
   const create = useMutation({
     mutationFn: () =>
@@ -66,8 +73,6 @@ export function CreatorsPage() {
       queryClient.invalidateQueries({ queryKey: ['creators'] })
     },
   })
-
-  const items = creators.data ?? []
 
   return (
     <div className="space-y-4">
@@ -132,10 +137,11 @@ export function CreatorsPage() {
         value={filter}
         onChange={(value) => setFilter(value as Platform | 'all')}
         items={[
-          { value: 'all', label: 'All', count: items.length },
-          { value: 'instagram', label: 'Instagram' },
-          { value: 'youtube', label: 'YouTube' },
-          { value: 'twitter', label: 'X' },
+          { value: 'all', label: 'All', count: all.length },
+          { value: 'instagram', label: 'Instagram', count: countFor('instagram') },
+          { value: 'youtube', label: 'YouTube', count: countFor('youtube') },
+          { value: 'twitter', label: 'X', count: countFor('twitter') },
+          { value: 'other', label: 'Website', count: countFor('other') },
         ]}
       />
 
