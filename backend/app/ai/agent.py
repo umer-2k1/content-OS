@@ -23,7 +23,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.models.content import ContentItem, ContentStage, Priority
-from app.models.note import Note
 from app.models.user import User
 from app.services import content as content_service
 
@@ -120,6 +119,43 @@ TOOLS: list[dict[str, Any]] = [
         "function": {
             "name": "pipeline_counts",
             "description": "How many items sit in each stage.",
+            "parameters": {"type": "object", "properties": {}},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "find_music",
+            "description": "Search the music library by words or category.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "category": {
+                        "type": "string",
+                        "description": "instrumental, lo-fi, ambient, cinematic, electronic, energetic, corporate, hip-hop, acoustic, upbeat",
+                    },
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "find_creators",
+            "description": "Search saved creators by name or niche.",
+            "parameters": {
+                "type": "object",
+                "properties": {"query": {"type": "string"}},
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "library_counts",
+            "description": "Counts for content, music, creators and notes.",
             "parameters": {"type": "object", "properties": {}},
         },
     },
@@ -241,6 +277,73 @@ async def run_tool(ctx: ToolContext, name: str, args: dict) -> dict:
 
         if name == "pipeline_counts":
             return {"counts": await content_service.stage_counts(ctx.db, ctx.user.id)}
+
+        if name == "find_music":
+            from app.models.music import MusicTrack
+            from app.services.music_taxonomy import normalise
+
+            stmt = select(MusicTrack).where(
+                MusicTrack.user_id == ctx.user.id, MusicTrack.deleted_at.is_(None)
+            )
+            if args.get("query"):
+                stmt = stmt.where(MusicTrack.title.ilike(f"%{args['query']}%"))
+            if args.get("category"):
+                stmt = stmt.where(MusicTrack.genre == (normalise(args["category"]) or args["category"]))
+            rows = (await ctx.db.scalars(stmt.limit(int(args.get("limit", 10))))).all()
+            return {
+                "count": len(rows),
+                "items": [
+                    {"title": t.title, "artist": t.artist, "category": t.genre, "mood": t.mood}
+                    for t in rows
+                ],
+            }
+
+        if name == "find_creators":
+            from app.models.creator import Creator
+
+            stmt = select(Creator).where(
+                Creator.user_id == ctx.user.id, Creator.deleted_at.is_(None)
+            )
+            if args.get("query"):
+                stmt = stmt.where(Creator.name.ilike(f"%{args['query']}%"))
+            rows = (await ctx.db.scalars(stmt.limit(10))).all()
+            return {
+                "count": len(rows),
+                "items": [
+                    {
+                        "name": c.name,
+                        "niche": c.niche,
+                        "profiles": [p.profile_url for p in c.profiles],
+                    }
+                    for c in rows
+                ],
+            }
+
+        if name == "library_counts":
+            from sqlalchemy import func as sa_func
+
+            from app.models.creator import Creator
+            from app.models.music import MusicTrack
+            from app.models.note import Note
+
+            async def count(model) -> int:
+                return int(
+                    await ctx.db.scalar(
+                        select(sa_func.count())
+                        .select_from(model)
+                        .where(model.user_id == ctx.user.id, model.deleted_at.is_(None))
+                    )
+                    or 0
+                )
+
+            stages = await content_service.stage_counts(ctx.db, ctx.user.id)
+            return {
+                "content": sum(v for k, v in stages.items() if k != "archived"),
+                "by_stage": stages,
+                "music": await count(MusicTrack),
+                "creators": await count(Creator),
+                "notes": await count(Note),
+            }
 
         if name == "create_note":
             note = Note(
