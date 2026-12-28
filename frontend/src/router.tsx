@@ -14,6 +14,10 @@ import { PipelinePage } from '@/features/pipeline/pipeline-page'
 import { SettingsPage } from '@/features/settings/settings-page'
 
 // The editor bundle (Lexical) is heavy; it only loads when Notes is opened.
+const HooksPage = lazy(() =>
+  import('@/features/hooks/hooks-page').then((module) => ({ default: module.HooksPage })),
+)
+
 const NotesPage = lazy(() =>
   import('@/features/notes/notes-page').then((module) => ({ default: module.NotesPage })),
 )
@@ -32,6 +36,20 @@ function CalendarRoute() {
       }
     >
       <CalendarPage />
+    </Suspense>
+  )
+}
+
+function HooksRoute() {
+  return (
+    <Suspense
+      fallback={
+        <div className="grid min-h-40 place-items-center">
+          <Loader2 className="h-4 w-4 animate-spin text-muted" aria-label="Loading hooks" />
+        </div>
+      }
+    >
+      <HooksPage />
     </Suspense>
   )
 }
@@ -82,6 +100,7 @@ const pageRoutes = [
   { path: '/music', component: MusicPage },
   { path: '/creators', component: CreatorsPage },
   { path: '/notes', component: NotesRoute },
+  { path: '/hooks', component: HooksRoute },
   { path: '/ai', component: AiPage },
   { path: '/analytics', component: AnalyticsPage },
   { path: '/settings', component: SettingsPage },

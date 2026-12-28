@@ -10,6 +10,7 @@ from app.models.base import Base
 from app.models.content import ContentItem, ContentStage, ContentStageEvent, Priority
 from app.models.conversation import AIMessage
 from app.models.creator import Creator, CreatorProfile
+from app.models.hook import Hook
 from app.models.job import JobKind, JobStatus, ProcessingJob
 from app.models.music import ContentMusic, MusicTrack
 from app.models.note import Note, NoteAttachment, NoteLink, Tag, TagLink
@@ -28,6 +29,7 @@ __all__ = [
     "ContentStage",
     "ContentStageEvent",
     "Creator",
+    "Hook",
     "CreatorProfile",
     "JobKind",
     "JobStatus",

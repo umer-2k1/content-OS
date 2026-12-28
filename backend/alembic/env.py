@@ -16,6 +16,7 @@ import app.models.content  # noqa: F401  (import registers the tables)
 import app.models.job  # noqa: F401
 import app.models.conversation  # noqa: F401
 import app.models.creator  # noqa: F401
+import app.models.hook  # noqa: F401
 import app.models.music  # noqa: F401
 import app.models.note  # noqa: F401
 import app.models.publishing  # noqa: F401

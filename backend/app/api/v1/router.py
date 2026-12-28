@@ -9,6 +9,7 @@ from app.api.v1 import (
     auth,
     content,
     health,
+    hooks,
     library,
     pipeline,
     search,
@@ -24,6 +25,7 @@ api_router.include_router(telegram.router, tags=["telegram"])
 api_router.include_router(pipeline.router, tags=["pipeline"])
 api_router.include_router(accounts.router, tags=["accounts"])
 api_router.include_router(library.router, tags=["library"])
+api_router.include_router(hooks.router, tags=["hooks"])
 api_router.include_router(search.router, tags=["search"])
 api_router.include_router(views.router, tags=["views"])
 api_router.include_router(ai.router, tags=["ai"])
